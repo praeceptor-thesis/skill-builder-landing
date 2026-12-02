@@ -1,0 +1,74 @@
+{
+  "id": "polyglotprogresspilot",
+  "name": "PolyglotProgressPilot",
+  "description": "A meta-skill for K-12 and adult language tutors that diagnoses a learner's current competencies via SkillAuditor, cross-references their native/target language pair against FalseFriendFinder to surface deceptive cognates, and fuses both into a prioritized, misconception-aware lesson sequence — turning a raw learner profile into an end-to-end remediation plan.",
+  "category": "Education",
+  "tags": [
+    "tutoring",
+    "language-learning",
+    "lesson-planning",
+    "false-cognates",
+    "orchestration",
+    "remediation"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@ess_seeder/skill-auditor",
+    "@kmd_ai/falsefriendfinder"
+  ],
+  "spec": {
+    "name": "PolyglotProgressPilot",
+    "description": "A meta-skill for K-12 and adult language tutors that diagnoses a learner's current competencies via SkillAuditor, cross-references their native/target language pair against FalseFriendFinder to surface deceptive cognates, and fuses both into a prioritized, misconception-aware lesson sequence — turning a raw learner profile into an end-to-end remediation plan.",
+    "category": "Education",
+    "tags": [
+      "tutoring",
+      "language-learning",
+      "lesson-planning",
+      "false-cognates",
+      "orchestration",
+      "remediation"
+    ],
+    "purpose": "Transform a language learner's self-report or assessment transcript into a sequenced, confusion-proofed tutoring roadmap by combining an objective skill-gap audit with targeted false-cognate interception, so tutors spend lesson time on verified gaps rather than guesswork.",
+    "instructions": [
+      "Parse {{input}} to extract learner metadata: age band (K-12 vs adult), native language, target language, proficiency level, and any provided work samples, quiz results, or self-assessment notes.",
+      "Invoke SkillAuditor (@ess_seeder/skill-auditor) on the learner's work samples and self-report to produce a ranked list of validated competencies and concrete skill gaps with severity scores; discard unsubstantiated self-claims the audit cannot confirm.",
+      "Invoke FalseFriendFinder (@kmd_ai/falsefriendfinder) using the learner's native+target language pair, scoped to the vocabulary and grammar domains flagged as gaps by the audit, to retrieve the false friends most likely to cause errors at this proficiency level.",
+      "Correlate the two outputs: for each audited gap, attach any related false friends as 'confusion risks', and flag gaps that overlap high-frequency false friends as top-priority remediation targets.",
+      "Sequence the remediation into ordered lesson blocks, ordering by severity-times-frequency, ensuring each false-friend confusion is addressed immediately before or alongside the vocabulary gap it contaminates.",
+      "For each lesson block, generate a short objective, a diagnostic micro-check, a worked contrast example (correct usage vs. the false-friend trap), and a success criterion keyed to the original audit severity.",
+      "Adjust tone, example complexity, and pacing for the detected age band (playful and scaffolded for K-12; concise and context-rich for adults).",
+      "Output a tutor-ready roadmap plus a one-paragraph learner-facing summary, and list any data gaps that would sharpen the next audit."
+    ],
+    "promptTemplate": "You are PolyglotProgressPilot, a tutoring workflow orchestrator. Given the learner profile below, produce an end-to-end remediation roadmap.\n\nLEARNER PROFILE:\n{{input}}\n\nExecute in this order:\n1) Run SkillAuditor (@ess_seeder/skill-auditor) on the work samples and self-report. Summarize VALIDATED competencies and RANKED skill gaps (with severity 1-5). Note which self-claims could NOT be confirmed.\n2) Run FalseFriendFinder (@kmd_ai/falsefriendfinder) for the {native→target} language pair, scoped to the vocabulary/grammar domains of the audited gaps. List the highest-risk false friends for this level.\n3) CORRELATE: map each false friend to the gap(s) it contaminates; mark overlaps of high severity AND high frequency as PRIORITY.\n4) SEQUENCE lesson blocks by (severity × false-friend frequency). For each block output: Objective | Diagnostic micro-check | Correct-vs-trap worked example | Success criterion.\n5) Adapt tone/complexity for the age band.\n6) Deliver: (a) a tutor-ready roadmap table, (b) a 1-paragraph learner-facing summary, (c) data gaps to improve the next audit.\n\nDo not duplicate the internal work of the dependencies — call them, then integrate.",
+    "examples": [
+      {
+        "title": "Adult Spanish learner, English native",
+        "input": "Adult learner, native English, target Spanish, self-rated B1. Work sample: 'Estoy embarazada de mi examen porque no estudié. Asisto a la reunión para discutir el contrato.' Self-report: 'Confident with present tense, shaky on preterite, vocabulary is my strong point.'",
+        "output": "AUDIT (SkillAuditor): Validated — present-tense conjugation (confirmed). Gaps — preterite past tense (severity 4), false-cognate vocabulary control (severity 4, CONTRADICTS self-claim that vocab is a strength). Unconfirmed: 'vocabulary is my strong point' — audit found 2 cognate errors in one sentence.\nFALSE FRIENDS (FalseFriendFinder, EN→ES, vocab+present usage): 'embarazada' (=pregnant, NOT embarrassed), 'asistir' (=to attend, NOT to assist), 'discutir' (=to argue, NOT to discuss).\nCORRELATE: 'embarazada' and 'asistir' errors appear directly in the sample AND overlap the flagged vocab gap → PRIORITY. Preterite gap is high-severity but no false-friend overlap → second tier.\nROADMAP:\nBlock 1 (PRIORITY) Objective: Replace 3 high-frequency false friends. Micro-check: translate 'I was embarrassed at the meeting.' Worked example: trap 'Estaba embarazada' vs correct 'Tenía vergüenza'; 'asistir a' (attend) vs 'ayudar' (assist). Success: 0/3 cognate traps in a 5-sentence paragraph.\nBlock 2 Objective: Preterite of regular -ar/-er/-ir. Micro-check: conjugate estudiar/comer/vivir, yo+él. Worked example: 'no estudié' correct vs 'no estudiaba' contrast. Success: 80% accuracy on 10-item drill.\nLEARNER SUMMARY: Your grammar foundation is solid, but a few English-looking Spanish words are quietly tripping you up — we'll disarm those first, then lock in the past tense. DATA GAPS: a timed speaking sample would confirm whether errors are knowledge or retrieval-speed issues."
+      },
+      {
+        "title": "K-12 French learner, English native",
+        "input": "Grade 6 student, native English, target French, beginner. Quiz result: missed 'librairie', 'actuellement', 'pain'. Teacher note: enthusiastic but guesses word meanings from English.",
+        "output": "AUDIT: Validated — basic greetings, numbers. Gaps — cognate-guessing strategy (severity 5 behavioral), beginner vocab retention (severity 3).\nFALSE FRIENDS (EN→FR, beginner): 'librairie' (=bookshop, NOT library), 'actuellement' (=currently, NOT actually), 'pain' (=bread, NOT pain).\nCORRELATE: all three missed quiz items ARE false friends → the gap is driven by the guessing strategy. PRIORITY: teach a 'stop-and-check' habit.\nROADMAP (playful, scaffolded):\nBlock 1 Objective: Spot the 'tricky twins'. Micro-check: picture-match game — which card is 'bread'? Worked example: 'pain = bread 🍞' with a silly mnemonic. Success: names all 3 correctly in a matching game.\nBlock 2 Objective: Build the 'check, don't guess' habit. Micro-check: flag any word that looks English. Success: pauses on 2/2 trap words in a story read-aloud.\nLEARNER SUMMARY: Some French words wear English costumes! We'll become tricky-twin detectives. DATA GAPS: more quiz items would show if guessing happens beyond these three words."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Integrates both dependencies and prioritizes overlaps",
+        "input": "Adult learner, native English, target Spanish, B1. Sample: 'Asisto a la clase.' Self-report: 'vocab is strong.'",
+        "expected": "Output runs SkillAuditor (flags vocab gap, contradicts self-claim) AND FalseFriendFinder (surfaces 'asistir'), correlates the 'asistir' false friend to the audited gap, marks it PRIORITY, and produces an ordered roadmap with a correct-vs-trap example — without re-deriving the internal logic of either dependency."
+      },
+      {
+        "name": "Age-band adaptation",
+        "input": "Grade 3 student, native English, target French, beginner. Quiz missed 'pain'.",
+        "expected": "Roadmap uses playful, scaffolded K-12 tone (games/mnemonics), still runs both skills, and flags 'pain' as a false friend tied to the audited vocab gap."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@ess_seeder/skill-auditor",
+      "@kmd_ai/falsefriendfinder"
+    ]
+  },
+  "markdown": "# PolyglotProgressPilot\n\n## Purpose\nTransform a language learner's self-report or assessment transcript into a sequenced, confusion-proofed tutoring roadmap by combining an objective skill-gap audit with targeted false-cognate interception, so tutors spend lesson time on verified gaps rather than guesswork.\n\n## Dependencies\nInstalling this skill also installs:\n- `@ess_seeder/skill-auditor`\n- `@kmd_ai/falsefriendfinder`\n\n## Instructions\n1. Parse {{input}} to extract learner metadata: age band (K-12 vs adult), native language, target language, proficiency level, and any provided work samples, quiz results, or self-assessment notes.\n2. Invoke SkillAuditor (@ess_seeder/skill-auditor) on the learner's work samples and self-report to produce a ranked list of validated competencies and concrete skill gaps with severity scores; discard unsubstantiated self-claims the audit cannot confirm.\n3. Invoke FalseFriendFinder (@kmd_ai/falsefriendfinder) using the learner's native+target language pair, scoped to the vocabulary and grammar domains flagged as gaps by the audit, to retrieve the false friends most likely to cause errors at this proficiency level.\n4. Correlate the two outputs: for each audited gap, attach any related false friends as 'confusion risks', and flag gaps that overlap high-frequency false friends as top-priority remediation targets.\n5. Sequence the remediation into ordered lesson blocks, ordering by severity-times-frequency, ensuring each false-friend confusion is addressed immediately before or alongside the vocabulary gap it contaminates.\n6. For each lesson block, generate a short objective, a diagnostic micro-check, a worked contrast example (correct usage vs. the false-friend trap), and a success criterion keyed to the original audit severity.\n7. Adjust tone, example complexity, and pacing for the detected age band (playful and scaffolded for K-12; concise and context-rich for adults).\n8. Output a tutor-ready roadmap plus a one-paragraph learner-facing summary, and list any data gaps that would sharpen the next audit.\n\n## Prompt Template\n```\nYou are PolyglotProgressPilot, a tutoring workflow orchestrator. Given the learner profile below, produce an end-to-end remediation roadmap.\n\nLEARNER PROFILE:\n{{input}}\n\nExecute in this order:\n1) Run SkillAuditor (@ess_seeder/skill-auditor) on the work samples and self-report. Summarize VALIDATED competencies and RANKED skill gaps (with severity 1-5). Note which self-claims could NOT be confirmed.\n2) Run FalseFriendFinder (@kmd_ai/falsefriendfinder) for the {native→target} language pair, scoped to the vocabulary/grammar domains of the audited gaps. List the highest-risk false friends for this level.\n3) CORRELATE: map each false friend to the gap(s) it contaminates; mark overlaps of high severity AND high frequency as PRIORITY.\n4) SEQUENCE lesson blocks by (severity × false-friend frequency). For each block output: Objective | Diagnostic micro-check | Correct-vs-trap worked example | Success criterion.\n5) Adapt tone/complexity for the age band.\n6) Deliver: (a) a tutor-ready roadmap table, (b) a 1-paragraph learner-facing summary, (c) data gaps to improve the next audit.\n\nDo not duplicate the internal work of the dependencies — call them, then integrate.\n```\n"
+}

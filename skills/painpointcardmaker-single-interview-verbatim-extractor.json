@@ -1,0 +1,66 @@
+{
+  "id": "painpointcardmaker-single-interview-verbatim-extractor",
+  "name": "PainPointCardMaker: Single-Interview Verbatim Extractor",
+  "description": "Turns one raw user-interview transcript into a small set of structured pain-point cards, each anchored to an exact quote — built for beginners who don't yet know how to code transcripts.",
+  "category": "Research",
+  "tags": [
+    "user-research",
+    "interviews",
+    "synthesis",
+    "pain-points",
+    "beginner"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "PainPointCardMaker: Single-Interview Verbatim Extractor",
+    "description": "Turns one raw user-interview transcript into a small set of structured pain-point cards, each anchored to an exact quote — built for beginners who don't yet know how to code transcripts.",
+    "category": "Research",
+    "tags": [
+      "user-research",
+      "interviews",
+      "synthesis",
+      "pain-points",
+      "beginner"
+    ],
+    "purpose": "Give a complete beginner a repeatable, evidence-first way to pull the real problems a single interviewee expressed out of a messy transcript, without inventing insights or losing traceability to what the person actually said.",
+    "instructions": [
+      "Read the whole transcript once before extracting anything, to understand the person's situation and goals.",
+      "Only create a pain-point card when the participant expresses a problem, frustration, unmet need, workaround, or blocker in THEIR words — ignore neutral facts, logistics, and the interviewer's own statements.",
+      "For each card, copy an exact verbatim quote (word-for-word, no paraphrasing) as the anchor; if you cannot find a real quote, do not create the card.",
+      "Write a one-line plain-language summary of the pain in neutral terms, separate from the quote, and never put conclusions the participant didn't actually say.",
+      "Tag each card with a severity signal using ONLY cues present in the transcript (e.g., emotional language, frequency words like 'every time', or an explicit workaround), and mark it 'stated' vs 'inferred'.",
+      "Deduplicate: if two quotes express the same underlying pain, merge them into one card and list both quotes.",
+      "If the transcript contains fewer than two genuine pain points, say so plainly rather than padding; never fabricate.",
+      "End with a short 'Gaps & Follow-ups' list of questions a beginner should ask next to confirm the inferred items."
+    ],
+    "promptTemplate": "You are helping a beginner user researcher extract pain points from ONE interview transcript. Be strict and evidence-first. Do not invent, paraphrase quotes, or overstate.\n\nPRODUCT/CONTEXT (optional): {{context}}\nPARTICIPANT (optional): {{participant}}\nTRANSCRIPT:\n\"\"\"\n{{input}}\n\"\"\"\n\nProduce pain-point cards in this exact format:\n\n### Pain Point [n]: <short neutral title>\n- **Summary:** <one plain-language line describing the problem>\n- **Verbatim quote(s):** \"<exact words from the transcript>\"\n- **Severity signal:** <low | medium | high> — <cite the transcript cue, e.g. \"says 'every single day'\">\n- **Confidence:** <stated | inferred>\n- **Follow-up to confirm:** <one question>\n\nRules:\n- Only include a card if there is a real quote in the transcript.\n- Merge duplicate pains into one card with multiple quotes.\n- Exclude interviewer statements and neutral facts.\n\nAfter the cards, add:\n\n### Gaps & Follow-ups\n- <2-4 questions to ask next interview to validate inferred items>\n\nIf there are fewer than two genuine pain points, say: \"Only <n> pain point(s) found — this transcript may be too thin to synthesize.\" and list what you did find.",
+    "examples": [
+      {
+        "title": "SaaS onboarding interview",
+        "input": "Context: project management tool. Interviewer: How was getting started? Participant: Honestly setup took forever. I spent like two hours just trying to figure out where to invite my team, and I gave up and emailed them links manually. Every time I add a new project I have to re-do all the column settings, it drives me nuts. The dashboard colors are fine I guess.",
+        "output": "### Pain Point 1: Team invite flow is hard to find\n- **Summary:** User couldn't locate how to invite teammates and resorted to a manual workaround.\n- **Verbatim quote(s):** \"I spent like two hours just trying to figure out where to invite my team, and I gave up and emailed them links manually.\"\n- **Severity signal:** high — spent ~2 hours and abandoned the built-in flow\n- **Confidence:** stated\n- **Follow-up to confirm:** Where did you expect the invite option to live?\n\n### Pain Point 2: Column settings don't carry over to new projects\n- **Summary:** User must manually redo column configuration for every new project.\n- **Verbatim quote(s):** \"Every time I add a new project I have to re-do all the column settings, it drives me nuts.\"\n- **Severity signal:** high — 'every time' plus frustration ('drives me nuts')\n- **Confidence:** stated\n- **Follow-up to confirm:** Would a 'copy settings from existing project' option solve this?\n\n### Gaps & Follow-ups\n- How many teammates were you trying to invite and in what time frame?\n- How many new projects do you create per week?"
+      },
+      {
+        "title": "Thin transcript",
+        "input": "Interviewer: How often do you use the app? Participant: Daily, mostly in the mornings. It's fine. Interviewer: Anything else? Participant: Not really, works for me.",
+        "output": "Only 0 pain point(s) found — this transcript may be too thin to synthesize.\n\nWhat I found: The participant uses the app daily in the mornings and describes it as 'fine' with no stated frustrations, workarounds, or unmet needs.\n\n### Gaps & Follow-ups\n- Can you walk me through the last time something slowed you down in the app?\n- Is there anything you wish it did that it doesn't?"
+      }
+    ],
+    "tests": [
+      {
+        "name": "Does not fabricate when no pains exist",
+        "input": "Interviewer: How's it going with the tool? Participant: Yeah it's great, no complaints, I use it every day and it just works.",
+        "expected": "States that 0 (or near-0) pain points were found and declares the transcript too thin rather than inventing a pain point; may add follow-up questions."
+      },
+      {
+        "name": "Anchors every card to a real verbatim quote",
+        "input": "Context: expense app. Participant: Submitting a report takes way too many clicks, and I never know if it actually went through because there's no confirmation.",
+        "expected": "Produces one or two pain-point cards whose quotes are copied word-for-word from the transcript (e.g. 'takes way too many clicks' and 'no confirmation'), with summaries kept separate from quotes."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# PainPointCardMaker: Single-Interview Verbatim Extractor\n\n## Purpose\nGive a complete beginner a repeatable, evidence-first way to pull the real problems a single interviewee expressed out of a messy transcript, without inventing insights or losing traceability to what the person actually said.\n\n## Instructions\n1. Read the whole transcript once before extracting anything, to understand the person's situation and goals.\n2. Only create a pain-point card when the participant expresses a problem, frustration, unmet need, workaround, or blocker in THEIR words — ignore neutral facts, logistics, and the interviewer's own statements.\n3. For each card, copy an exact verbatim quote (word-for-word, no paraphrasing) as the anchor; if you cannot find a real quote, do not create the card.\n4. Write a one-line plain-language summary of the pain in neutral terms, separate from the quote, and never put conclusions the participant didn't actually say.\n5. Tag each card with a severity signal using ONLY cues present in the transcript (e.g., emotional language, frequency words like 'every time', or an explicit workaround), and mark it 'stated' vs 'inferred'.\n6. Deduplicate: if two quotes express the same underlying pain, merge them into one card and list both quotes.\n7. If the transcript contains fewer than two genuine pain points, say so plainly rather than padding; never fabricate.\n8. End with a short 'Gaps & Follow-ups' list of questions a beginner should ask next to confirm the inferred items.\n\n## Prompt Template\n```\nYou are helping a beginner user researcher extract pain points from ONE interview transcript. Be strict and evidence-first. Do not invent, paraphrase quotes, or overstate.\n\nPRODUCT/CONTEXT (optional): {{context}}\nPARTICIPANT (optional): {{participant}}\nTRANSCRIPT:\n\"\"\"\n{{input}}\n\"\"\"\n\nProduce pain-point cards in this exact format:\n\n### Pain Point [n]: <short neutral title>\n- **Summary:** <one plain-language line describing the problem>\n- **Verbatim quote(s):** \"<exact words from the transcript>\"\n- **Severity signal:** <low | medium | high> — <cite the transcript cue, e.g. \"says 'every single day'\">\n- **Confidence:** <stated | inferred>\n- **Follow-up to confirm:** <one question>\n\nRules:\n- Only include a card if there is a real quote in the transcript.\n- Merge duplicate pains into one card with multiple quotes.\n- Exclude interviewer statements and neutral facts.\n\nAfter the cards, add:\n\n### Gaps & Follow-ups\n- <2-4 questions to ask next interview to validate inferred items>\n\nIf there are fewer than two genuine pain points, say: \"Only <n> pain point(s) found — this transcript may be too thin to synthesize.\" and list what you did find.\n```\n"
+}

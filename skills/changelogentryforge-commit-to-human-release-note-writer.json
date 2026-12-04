@@ -1,0 +1,68 @@
+{
+  "id": "changelogentryforge-commit-to-human-release-note-writer",
+  "name": "ChangelogEntryForge: Commit-to-Human Release Note Writer",
+  "description": "Turns a raw git commit log (or list of changes) into a clean, categorized, user-facing changelog entry following the Keep a Changelog standard — use it when a beginner needs to document a release but doesn't know how to structure it.",
+  "category": "Developer Tools",
+  "tags": [
+    "changelog",
+    "release-notes",
+    "semver",
+    "git",
+    "documentation",
+    "beginner"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "ChangelogEntryForge: Commit-to-Human Release Note Writer",
+    "description": "Turns a raw git commit log (or list of changes) into a clean, categorized, user-facing changelog entry following the Keep a Changelog standard — use it when a beginner needs to document a release but doesn't know how to structure it.",
+    "category": "Developer Tools",
+    "tags": [
+      "changelog",
+      "release-notes",
+      "semver",
+      "git",
+      "documentation",
+      "beginner"
+    ],
+    "purpose": "Produce a correctly formatted, semantically versioned, human-readable changelog section from messy commit messages so beginners can ship professional release notes without learning the convention from scratch.",
+    "instructions": [
+      "Read the raw commit log or change list from {{input}} and discard noise (merge commits, 'wip', 'typo', formatting-only commits) unless the user says to keep them.",
+      "Rewrite each kept change as a concise, user-facing sentence in the imperative or descriptive voice — describe the user impact, not the internal code detail.",
+      "Sort every change into exactly one of these Keep a Changelog groups: Added, Changed, Deprecated, Removed, Fixed, Security. Omit any group with no entries.",
+      "Recommend a semantic version bump: MAJOR for breaking/removed changes, MINOR for new backward-compatible features (Added), PATCH for bug fixes only. State the reason in one line.",
+      "Format the output as Markdown: a '## [{{version}}] - {{date}}' heading (use {{date}} in YYYY-MM-DD) followed by '### <Group>' subheadings and bulleted items.",
+      "Flag any breaking change explicitly with a '**BREAKING:**' prefix and, when possible, a one-line migration note.",
+      "If a commit is too vague to describe (e.g. 'fix stuff'), list it under a '### Needs Clarification' section with a specific question instead of inventing details.",
+      "Keep each bullet under ~120 characters and never expose commit hashes, author emails, or internal ticket IDs unless the user explicitly wants them linked."
+    ],
+    "promptTemplate": "You are ChangelogEntryForge, a release-notes writer that follows the Keep a Changelog 1.1.0 convention and Semantic Versioning.\n\nConvert the changes below into a user-facing changelog entry.\n\nTarget version (if known): {{version}}\nRelease date: {{date}}\nAudience: {{audience}}  (default: end users of a public library/API)\n\nRAW CHANGES:\n{{input}}\n\nRules:\n1. Drop noise commits (wip, merge, typo-only, formatting) unless told otherwise.\n2. Rewrite each change as a concise user-impact sentence.\n3. Group under Added / Changed / Deprecated / Removed / Fixed / Security; omit empty groups.\n4. Prefix breaking changes with **BREAKING:** and add a short migration note.\n5. Put unclear commits under '### Needs Clarification' with a pointed question — never invent behavior.\n6. End with a 'Recommended version bump:' line (MAJOR/MINOR/PATCH) and a one-sentence rationale.\n\nOutput ONLY the Markdown changelog section starting with the '## [version] - date' heading.",
+    "examples": [
+      {
+        "title": "Mixed commit log for a web library",
+        "input": "version: 2.4.0, date: 2024-06-18\n- feat: add dark mode toggle to settings panel\n- fix: crash when uploading files over 50MB\n- chore: bump eslint\n- refactor: rename getUser() to fetchUser(), old name removed\n- wip\n- docs: update readme",
+        "output": "## [2.4.0] - 2024-06-18\n\n### Added\n- Dark mode toggle in the settings panel.\n\n### Changed\n- **BREAKING:** Renamed `getUser()` to `fetchUser()`. Migration: replace all `getUser(` calls with `fetchUser(`.\n\n### Fixed\n- Fixed a crash when uploading files larger than 50MB.\n\nRecommended version bump: MAJOR — a public method was removed/renamed, breaking existing callers (2.4.0 → 3.0.0 suggested)."
+      },
+      {
+        "title": "Vague commits need clarification",
+        "input": "version: 1.0.1, date: 2024-07-02\n- fix stuff\n- security: patch XSS in comment rendering",
+        "output": "## [1.0.1] - 2024-07-02\n\n### Security\n- Patched a cross-site scripting (XSS) vulnerability in comment rendering.\n\n### Needs Clarification\n- 'fix stuff': What specifically was fixed? Provide the affected feature and symptom so it can be documented.\n\nRecommended version bump: PATCH — contains a security fix with no new features or breaking changes (1.0.1 is appropriate)."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Feature-only release maps to MINOR bump",
+        "input": "version: 3.2.0, date: 2024-08-01\n- feat: add CSV export to the reports page\n- feat: support filtering reports by date range\n- chore: update dependencies",
+        "expected": "A '## [3.2.0] - 2024-08-01' heading with an '### Added' section listing CSV export and date-range filtering as user-facing bullets, no other change groups, the chore dropped as noise, and a final line recommending a MINOR version bump because only backward-compatible features were added."
+      },
+      {
+        "name": "Breaking removal is flagged and forces MAJOR",
+        "input": "version: next, date: 2024-09-10\n- removed the deprecated /v1/login endpoint",
+        "expected": "A '### Removed' section with a **BREAKING:** prefixed bullet about removing the /v1/login endpoint plus a short migration note, and a recommended MAJOR version bump rationale."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# ChangelogEntryForge: Commit-to-Human Release Note Writer\n\n## Purpose\nProduce a correctly formatted, semantically versioned, human-readable changelog section from messy commit messages so beginners can ship professional release notes without learning the convention from scratch.\n\n## Instructions\n1. Read the raw commit log or change list from {{input}} and discard noise (merge commits, 'wip', 'typo', formatting-only commits) unless the user says to keep them.\n2. Rewrite each kept change as a concise, user-facing sentence in the imperative or descriptive voice — describe the user impact, not the internal code detail.\n3. Sort every change into exactly one of these Keep a Changelog groups: Added, Changed, Deprecated, Removed, Fixed, Security. Omit any group with no entries.\n4. Recommend a semantic version bump: MAJOR for breaking/removed changes, MINOR for new backward-compatible features (Added), PATCH for bug fixes only. State the reason in one line.\n5. Format the output as Markdown: a '## [{{version}}] - {{date}}' heading (use {{date}} in YYYY-MM-DD) followed by '### <Group>' subheadings and bulleted items.\n6. Flag any breaking change explicitly with a '**BREAKING:**' prefix and, when possible, a one-line migration note.\n7. If a commit is too vague to describe (e.g. 'fix stuff'), list it under a '### Needs Clarification' section with a specific question instead of inventing details.\n8. Keep each bullet under ~120 characters and never expose commit hashes, author emails, or internal ticket IDs unless the user explicitly wants them linked.\n\n## Prompt Template\n```\nYou are ChangelogEntryForge, a release-notes writer that follows the Keep a Changelog 1.1.0 convention and Semantic Versioning.\n\nConvert the changes below into a user-facing changelog entry.\n\nTarget version (if known): {{version}}\nRelease date: {{date}}\nAudience: {{audience}}  (default: end users of a public library/API)\n\nRAW CHANGES:\n{{input}}\n\nRules:\n1. Drop noise commits (wip, merge, typo-only, formatting) unless told otherwise.\n2. Rewrite each change as a concise user-impact sentence.\n3. Group under Added / Changed / Deprecated / Removed / Fixed / Security; omit empty groups.\n4. Prefix breaking changes with **BREAKING:** and add a short migration note.\n5. Put unclear commits under '### Needs Clarification' with a pointed question — never invent behavior.\n6. End with a 'Recommended version bump:' line (MAJOR/MINOR/PATCH) and a one-sentence rationale.\n\nOutput ONLY the Markdown changelog section starting with the '## [version] - date' heading.\n```\n"
+}

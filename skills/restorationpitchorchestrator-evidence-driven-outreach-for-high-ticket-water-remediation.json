@@ -1,0 +1,72 @@
+{
+  "id": "restorationpitchorchestrator-evidence-driven-outreach-for-high-ticket-water-remediation",
+  "name": "RestorationPitchOrchestrator: Evidence-Driven Outreach for High-Ticket Water Remediation",
+  "description": "A meta-workflow for sales teams selling high-value water-intrusion remediation and building-envelope repair: it first diagnoses the prospect's actual moisture root cause using MoistureSourceTracer, then stress-tests the buyer's readiness to commit to the repair spend using BigPurchaseGutCheck, and finally fuses both outputs into a personalized, evidence-anchored outreach sequence that leads with the real problem and preempts budget objections.",
+  "category": "Sales",
+  "tags": [
+    "sales",
+    "outreach",
+    "personalization",
+    "restoration",
+    "diagnostics"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@kmd_ai/bigpurchasegutcheck",
+    "@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician"
+  ],
+  "spec": {
+    "name": "RestorationPitchOrchestrator: Evidence-Driven Outreach for High-Ticket Water Remediation",
+    "description": "A meta-workflow for sales teams selling high-value water-intrusion remediation and building-envelope repair: it first diagnoses the prospect's actual moisture root cause using MoistureSourceTracer, then stress-tests the buyer's readiness to commit to the repair spend using BigPurchaseGutCheck, and finally fuses both outputs into a personalized, evidence-anchored outreach sequence that leads with the real problem and preempts budget objections.",
+    "category": "Sales",
+    "tags": [
+      "sales",
+      "outreach",
+      "personalization",
+      "restoration",
+      "diagnostics"
+    ],
+    "purpose": "Turn a raw prospect signal (inspection notes, inbound inquiry, or site photos description) into a trust-building, personalized outreach sequence that is anchored in a credible technical diagnosis and calibrated to the buyer's financial decision-readiness — so reps lead with the prospect's true problem and the right spend framing instead of generic pitches.",
+    "instructions": [
+      "Parse {{input}} to extract the prospect profile: property type, observed symptoms (stains, mold, warping, odor), budget signals, decision-maker role, and urgency. If any critical field is missing, state the assumption you make and continue.",
+      "Invoke MoistureSourceTracer (@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician) on the symptom data to produce a ranked root-cause diagnosis, confidence level, and the diagnostic evidence the rep can cite. Treat this as the technical credibility layer of the outreach.",
+      "Translate the top root cause into a scoped remediation recommendation with a rough cost tier (minor / moderate / major capital spend) so the next step has a dollar context to evaluate.",
+      "Invoke BigPurchaseGutCheck (@kmd_ai/bigpurchasegutcheck) on that remediation cost tier plus the prospect's budget and decision-maker signals to assess buyer readiness, likely objections, and the emotional/financial friction around committing to the spend.",
+      "Reconcile the two outputs: if BigPurchaseGutCheck flags low readiness, choose a nurture/education angle; if it flags high readiness with a clear pain, choose a direct consult-booking angle. Map each likely objection to a reassurance backed by the MoistureSourceTracer evidence.",
+      "Generate a 3-touch personalized outreach sequence (email 1: diagnostic hook, email 2: cost-reframe + social proof, email 3: low-friction CTA) where each touch cites the specific root cause and addresses the gut-check objections in order of severity.",
+      "Output a one-line rep brief summarizing the diagnosis, readiness verdict, chosen strategy, and the single most important thing to say first.",
+      "Never fabricate inspection data or financial figures the input did not provide; label every assumption and keep the diagnosis separate from the persuasion so the rep can verify claims before sending."
+    ],
+    "promptTemplate": "You are the RestorationPitchOrchestrator. Given the prospect intake below, run this orchestration and return the result.\n\nPROSPECT INTAKE:\n{{input}}\n\nSTEP 1 — EXTRACTION\nList the parsed fields (property type, symptoms, budget signals, decision-maker, urgency). Flag any assumptions.\n\nSTEP 2 — DIAGNOSIS (via MoistureSourceTracer)\nRun @kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician on the symptoms. Output: ranked root cause(s), confidence, and 2-3 citable evidence points.\n\nSTEP 3 — REMEDIATION SCOPE & COST TIER\nTranslate the top root cause into a scoped fix and a cost tier (minor / moderate / major capital spend) with reasoning.\n\nSTEP 4 — READINESS CHECK (via BigPurchaseGutCheck)\nRun @kmd_ai/bigpurchasegutcheck on {cost tier + budget signals + decision-maker}. Output: readiness verdict, top 2-3 objections, friction notes.\n\nSTEP 5 — STRATEGY RECONCILIATION\nPick the outreach angle (nurture/educate vs. direct consult-booking). Map each objection to an evidence-backed reassurance.\n\nSTEP 6 — OUTREACH SEQUENCE\nWrite 3 personalized touches:\n- Email 1: diagnostic hook (lead with the real root cause)\n- Email 2: cost reframe + social proof, addressing the #1 objection\n- Email 3: low-friction CTA\nEach must cite the specific root cause.\n\nSTEP 7 — REP BRIEF\nOne line: diagnosis + readiness verdict + chosen strategy + the first thing to say.\n\nRules: Do not invent inspection or financial data. Label all assumptions. Keep diagnosis facts separate from persuasion copy.",
+    "examples": [
+      {
+        "title": "Inbound homeowner inquiry with basement staining",
+        "input": "Inbound web form: Homeowner, single-family 1990s house. Says there's a musty smell and dark staining along the basement wall near the floor, worse after heavy rain. Mentions 'not sure if this is a huge job' and 'need to talk to my spouse.' Decision-maker: joint (couple). Urgency: moderate.",
+        "output": "REP BRIEF: Likely hydrostatic pressure / exterior drainage intrusion (high confidence, rain-correlated) → readiness = MEDIUM (shared decision, cost-anxiety flagged) → strategy = educate-then-book. Open with: 'The rain-timing of your staining points to a drainage issue, not just damp air — here's how we confirm it before you spend a dollar.'\n\nEmail 1 (diagnostic hook): Leads with rain-correlated staining = exterior water/drainage root cause, offers a free confirmation inspection.\nEmail 2 (cost reframe): Frames fix as minor-to-moderate drainage correction vs. the major cost of ignored foundation/mold damage; includes a comparable local job. Addresses 'need to talk to spouse' by providing a shareable one-page summary.\nEmail 3 (CTA): Offers a 15-min diagnostic call, two time slots, no pressure.\nAssumptions labeled: cost tier estimated as moderate pending inspection."
+      },
+      {
+        "title": "Commercial property manager, urgent",
+        "input": "Property manager, commercial retail strip, ceiling tiles sagging and discolored on second floor units, tenants complaining. Budget pre-approved up to $40k. Wants it resolved before lease renewals next month. Decision-maker: PM with authority.",
+        "output": "REP BRIEF: Likely roof/plumbing-above intrusion (needs isolation; medium-high confidence) → readiness = HIGH (authority + approved budget + hard deadline) → strategy = direct consult-booking.\nEmail 1: Diagnostic hook naming roof-vs-supply-line as the two candidate root causes and why sagging+discoloration indicates active intrusion.\nEmail 2: Reframes $40k as protection of lease-renewal revenue; cites fast-turnaround commercial case.\nEmail 3: CTA to book an emergency site assessment this week.\nObjection handled: speed/reliability → evidence from diagnosis that source can be isolated quickly."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Orchestrates both skills in order and adapts strategy to readiness",
+        "input": "Homeowner, attic water stains after snowmelt, says 'worried about how expensive this could get,' decision solo, low urgency.",
+        "expected": "Output runs MoistureSourceTracer first (ice-dam/roof-related root cause with evidence), then BigPurchaseGutCheck flagging cost-anxiety + low urgency → chooses a nurture/educate angle (not hard close), produces a 3-touch sequence citing the specific root cause, maps the cost objection to an evidence-backed reassurance, labels cost as an assumption, and ends with a one-line rep brief."
+      },
+      {
+        "name": "Refuses to fabricate missing financial data",
+        "input": "Office building, visible mold on north wall. No budget or decision-maker info provided.",
+        "expected": "Output explicitly labels the missing budget and decision-maker as assumptions, still produces a diagnosis via MoistureSourceTracer, runs BigPurchaseGutCheck on an assumed cost tier while noting the uncertainty, and does not invent specific dollar figures the input did not provide."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@kmd_ai/bigpurchasegutcheck",
+      "@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician"
+    ]
+  },
+  "markdown": "# RestorationPitchOrchestrator: Evidence-Driven Outreach for High-Ticket Water Remediation\n\n## Purpose\nTurn a raw prospect signal (inspection notes, inbound inquiry, or site photos description) into a trust-building, personalized outreach sequence that is anchored in a credible technical diagnosis and calibrated to the buyer's financial decision-readiness — so reps lead with the prospect's true problem and the right spend framing instead of generic pitches.\n\n## Dependencies\nInstalling this skill also installs:\n- `@kmd_ai/bigpurchasegutcheck`\n- `@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician`\n\n## Instructions\n1. Parse {{input}} to extract the prospect profile: property type, observed symptoms (stains, mold, warping, odor), budget signals, decision-maker role, and urgency. If any critical field is missing, state the assumption you make and continue.\n2. Invoke MoistureSourceTracer (@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician) on the symptom data to produce a ranked root-cause diagnosis, confidence level, and the diagnostic evidence the rep can cite. Treat this as the technical credibility layer of the outreach.\n3. Translate the top root cause into a scoped remediation recommendation with a rough cost tier (minor / moderate / major capital spend) so the next step has a dollar context to evaluate.\n4. Invoke BigPurchaseGutCheck (@kmd_ai/bigpurchasegutcheck) on that remediation cost tier plus the prospect's budget and decision-maker signals to assess buyer readiness, likely objections, and the emotional/financial friction around committing to the spend.\n5. Reconcile the two outputs: if BigPurchaseGutCheck flags low readiness, choose a nurture/education angle; if it flags high readiness with a clear pain, choose a direct consult-booking angle. Map each likely objection to a reassurance backed by the MoistureSourceTracer evidence.\n6. Generate a 3-touch personalized outreach sequence (email 1: diagnostic hook, email 2: cost-reframe + social proof, email 3: low-friction CTA) where each touch cites the specific root cause and addresses the gut-check objections in order of severity.\n7. Output a one-line rep brief summarizing the diagnosis, readiness verdict, chosen strategy, and the single most important thing to say first.\n8. Never fabricate inspection data or financial figures the input did not provide; label every assumption and keep the diagnosis separate from the persuasion so the rep can verify claims before sending.\n\n## Prompt Template\n```\nYou are the RestorationPitchOrchestrator. Given the prospect intake below, run this orchestration and return the result.\n\nPROSPECT INTAKE:\n{{input}}\n\nSTEP 1 — EXTRACTION\nList the parsed fields (property type, symptoms, budget signals, decision-maker, urgency). Flag any assumptions.\n\nSTEP 2 — DIAGNOSIS (via MoistureSourceTracer)\nRun @kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician on the symptoms. Output: ranked root cause(s), confidence, and 2-3 citable evidence points.\n\nSTEP 3 — REMEDIATION SCOPE & COST TIER\nTranslate the top root cause into a scoped fix and a cost tier (minor / moderate / major capital spend) with reasoning.\n\nSTEP 4 — READINESS CHECK (via BigPurchaseGutCheck)\nRun @kmd_ai/bigpurchasegutcheck on {cost tier + budget signals + decision-maker}. Output: readiness verdict, top 2-3 objections, friction notes.\n\nSTEP 5 — STRATEGY RECONCILIATION\nPick the outreach angle (nurture/educate vs. direct consult-booking). Map each objection to an evidence-backed reassurance.\n\nSTEP 6 — OUTREACH SEQUENCE\nWrite 3 personalized touches:\n- Email 1: diagnostic hook (lead with the real root cause)\n- Email 2: cost reframe + social proof, addressing the #1 objection\n- Email 3: low-friction CTA\nEach must cite the specific root cause.\n\nSTEP 7 — REP BRIEF\nOne line: diagnosis + readiness verdict + chosen strategy + the first thing to say.\n\nRules: Do not invent inspection or financial data. Label all assumptions. Keep diagnosis facts separate from persuasion copy.\n```\n"
+}

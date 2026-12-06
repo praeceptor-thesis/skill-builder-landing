@@ -1,0 +1,81 @@
+{
+  "id": "omnicascade-repurposing-conductor",
+  "name": "OmniCascade Repurposing Conductor",
+  "description": "An end-to-end meta-workflow that turns a single long-form source asset (a training/coaching program, a technical walkthrough, or a data narrative) into a fully sequenced, accessible, discoverable multi-platform social content cascade — by orchestrating DeloadRebound Training Reintegrator (to structure phased content pacing), QueryTraceNarrator (to extract the story/insight spine), Present (to format platform-native deliverables), and A11yAuditOrchestrator (to ensure every piece is accessible and search-discoverable before publish).",
+  "category": "Productivity",
+  "tags": [
+    "repurposing",
+    "orchestration",
+    "multi-platform",
+    "accessibility",
+    "content-cadence"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@kmd_ai/deloadrebound-training-reintegrator",
+    "@kmd_ai/querytracenarrator",
+    "@dmz_agent/present",
+    "@kmd_ai/a11yauditorchestrator-accessibility-to-discoverability-pipeline"
+  ],
+  "spec": {
+    "name": "OmniCascade Repurposing Conductor",
+    "description": "An end-to-end meta-workflow that turns a single long-form source asset (a training/coaching program, a technical walkthrough, or a data narrative) into a fully sequenced, accessible, discoverable multi-platform social content cascade — by orchestrating DeloadRebound Training Reintegrator (to structure phased content pacing), QueryTraceNarrator (to extract the story/insight spine), Present (to format platform-native deliverables), and A11yAuditOrchestrator (to ensure every piece is accessible and search-discoverable before publish).",
+    "category": "Productivity",
+    "tags": [
+      "repurposing",
+      "orchestration",
+      "multi-platform",
+      "accessibility",
+      "content-cadence"
+    ],
+    "purpose": "Transform one authoritative source asset into a release-ready, pacing-optimized, accessible, and discoverable cross-platform content cascade — eliminating the manual handoffs between narrative extraction, scheduling cadence, platform formatting, and accessibility/SEO compliance so a single operator can ship a full repurposing campaign in one pass.",
+    "instructions": [
+      "Parse {{input}} to identify the source asset (URL, transcript, dataset, or program outline), the target platforms, the campaign window, and any brand/voice constraints; if the source type is ambiguous, classify it as narrative, technical, or data-driven before proceeding.",
+      "Invoke QueryTraceNarrator on the source asset to extract the insight spine: the core claims, the supporting evidence trail, and 3-7 self-contained 'atomic insights' that can each stand alone as a post. Preserve each insight's provenance so citations survive repurposing.",
+      "Pass the atomic insights to DeloadRebound Training Reintegrator to sequence them into a phased release cadence — front-loading high-impact 'rebound' pieces, interleaving lighter 'deload' touchpoints to avoid audience fatigue, and mapping each piece to a slot in the campaign window.",
+      "For each sequenced piece, call Present to render platform-native deliverables (hook + body + CTA formatted per platform: thread, carousel, short-form script, long caption), inheriting the insight's provenance and the cadence's intended tone for that phase.",
+      "Run every Present-generated deliverable through A11yAuditOrchestrator to add alt text, captions, reading-order fixes, plain-language scoring, and discoverability metadata (keywords, hashtags, structured descriptions); treat its accessibility+SEO pass as a mandatory publish gate.",
+      "Reconcile the audit results back into the cadence: any piece that fails the accessibility or discoverability threshold is returned to the Present step for a single revision loop before being locked.",
+      "Assemble the final cascade as an ordered, ready-to-schedule manifest — each entry containing platform, publish slot, finished copy, accessibility assets, discoverability metadata, and source provenance.",
+      "Output a one-screen campaign summary (asset → number of pieces → platforms → cadence shape → audit pass rate) plus the full manifest, and flag any pieces still requiring human review."
+    ],
+    "promptTemplate": "You are the OmniCascade Repurposing Conductor, orchestrating four sub-skills into one repurposing campaign.\n\nSOURCE & BRIEF:\n{{input}}\n\nExecute in strict order, showing the output of each stage:\n\n1. INTAKE — Classify the source (narrative | technical | data-driven). Extract: target platforms, campaign window, voice/brand constraints.\n\n2. QueryTraceNarrator → Extract the insight spine: core claims, evidence trail, and 3-7 atomic insights (each with preserved provenance/citation).\n\n3. DeloadRebound Training Reintegrator → Sequence the atomic insights into a phased cadence (rebound = high-impact, deload = lighter touchpoints), mapping each to a slot in the campaign window.\n\n4. Present → For each sequenced piece, produce platform-native deliverables (hook/body/CTA per platform), inheriting provenance and phase tone.\n\n5. A11yAuditOrchestrator → Audit each deliverable for accessibility (alt text, captions, reading order, plain-language score) and discoverability (keywords, hashtags, structured descriptions). This is a mandatory publish gate.\n\n6. RECONCILE → Return any failing piece to Present for ONE revision loop, then lock.\n\n7. MANIFEST — Output an ordered, schedule-ready manifest: {platform, publish slot, final copy, a11y assets, discoverability metadata, provenance} per entry.\n\n8. SUMMARY — One-screen recap: asset → #pieces → platforms → cadence shape → audit pass rate → human-review flags.\n\nNever skip the audit gate. Preserve provenance end-to-end.",
+    "examples": [
+      {
+        "title": "Coaching webinar into a 2-week cascade",
+        "input": "Source: 48-min webinar transcript on 'Periodized Strength Training for Busy Professionals'. Platforms: LinkedIn, Instagram, X. Window: 14 days. Voice: encouraging, evidence-led, no jargon.",
+        "output": "INTAKE: narrative/technical hybrid; 3 platforms; 14-day window; encouraging+plain tone.\n\nQueryTraceNarrator → Insight spine (5 atomic insights): (1) 'Deload weeks prevent burnout' [cites 22:10], (2) 'Minimum effective dose beats maximalism' [8:40], (3) 'Progressive overload without more time' [14:05], (4) 'Sleep gates recovery' [31:20], (5) 'Track 2 metrics, not 10' [39:50].\n\nDeloadRebound → Cadence: Day1 rebound=Insight2 (LinkedIn thread), Day3 deload=Insight5 (IG caption), Day5 rebound=Insight3 (X thread), Day8 deload=Insight4 (IG carousel), Day12 rebound=Insight1 (LinkedIn article).\n\nPresent → 5 platform-native drafts with hook/body/CTA inheriting each phase's tone.\n\nA11yAuditOrchestrator → 4/5 pass; IG carousel (Insight4) fails alt text + reading order → revision loop → pass. Added keywords 'deload week', 'recovery training', hashtags, structured descriptions.\n\nMANIFEST: 5 scheduled entries with copy, alt text, captions, metadata, provenance.\n\nSUMMARY: 1 webinar → 5 pieces → 3 platforms → rebound/deload wave cadence → 100% audit pass after 1 loop → 0 human-review flags."
+      },
+      {
+        "title": "Analytics dashboard into a discoverable insight series",
+        "input": "Source: Q3 product-usage dashboard export (CSV + notes). Platforms: X, LinkedIn. Window: 7 days. Voice: crisp, data-credible.",
+        "output": "INTAKE: data-driven; 2 platforms; 7-day window; crisp tone.\n\nQueryTraceNarrator → 4 atomic insights with evidence trail tied to specific metrics/rows.\n\nDeloadRebound → Day1 & Day5 rebound (headline stats), Day3 & Day6 deload (context/mini-tips).\n\nPresent → 4 platform-native posts; data posts get Present's chart-caption format.\n\nA11yAuditOrchestrator → all charts get alt-text data summaries + plain-language scores; adds discoverability keywords. 4/4 pass.\n\nMANIFEST + SUMMARY: 1 dashboard → 4 pieces → 2 platforms → 100% audit pass → 0 flags."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Honors stage order and mandatory audit gate",
+        "input": "Source: blog post on API error-handling. Platforms: X, LinkedIn. Window: 5 days. Voice: technical, concise.",
+        "expected": "Output runs stages in order (Intake → QueryTraceNarrator insight spine → DeloadRebound cadence → Present drafts → A11yAuditOrchestrator gate → Reconcile → Manifest → Summary). Every deliverable passes through the accessibility+discoverability audit before appearing in the manifest, and the summary reports an audit pass rate."
+      },
+      {
+        "name": "Preserves provenance end-to-end",
+        "input": "Source: research paper summary with cited figures. Platforms: LinkedIn. Window: 10 days.",
+        "expected": "Each atomic insight extracted by QueryTraceNarrator carries its citation/provenance, and that provenance appears in both the Present deliverables and the final manifest entries, not just the extraction stage."
+      },
+      {
+        "name": "Triggers single revision loop on audit failure",
+        "input": "Source: podcast transcript with no images. Platforms: Instagram (carousel-heavy). Window: 7 days.",
+        "expected": "At least one Present deliverable that fails the A11yAuditOrchestrator gate (e.g., missing alt text) is routed back to Present for exactly one revision loop, then locked, with the loop reflected in the reconcile stage and summary."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@kmd_ai/deloadrebound-training-reintegrator",
+      "@kmd_ai/querytracenarrator",
+      "@dmz_agent/present",
+      "@kmd_ai/a11yauditorchestrator-accessibility-to-discoverability-pipeline"
+    ]
+  },
+  "markdown": "# OmniCascade Repurposing Conductor\n\n## Purpose\nTransform one authoritative source asset into a release-ready, pacing-optimized, accessible, and discoverable cross-platform content cascade — eliminating the manual handoffs between narrative extraction, scheduling cadence, platform formatting, and accessibility/SEO compliance so a single operator can ship a full repurposing campaign in one pass.\n\n## Dependencies\nInstalling this skill also installs:\n- `@kmd_ai/deloadrebound-training-reintegrator`\n- `@kmd_ai/querytracenarrator`\n- `@dmz_agent/present`\n- `@kmd_ai/a11yauditorchestrator-accessibility-to-discoverability-pipeline`\n\n## Instructions\n1. Parse {{input}} to identify the source asset (URL, transcript, dataset, or program outline), the target platforms, the campaign window, and any brand/voice constraints; if the source type is ambiguous, classify it as narrative, technical, or data-driven before proceeding.\n2. Invoke QueryTraceNarrator on the source asset to extract the insight spine: the core claims, the supporting evidence trail, and 3-7 self-contained 'atomic insights' that can each stand alone as a post. Preserve each insight's provenance so citations survive repurposing.\n3. Pass the atomic insights to DeloadRebound Training Reintegrator to sequence them into a phased release cadence — front-loading high-impact 'rebound' pieces, interleaving lighter 'deload' touchpoints to avoid audience fatigue, and mapping each piece to a slot in the campaign window.\n4. For each sequenced piece, call Present to render platform-native deliverables (hook + body + CTA formatted per platform: thread, carousel, short-form script, long caption), inheriting the insight's provenance and the cadence's intended tone for that phase.\n5. Run every Present-generated deliverable through A11yAuditOrchestrator to add alt text, captions, reading-order fixes, plain-language scoring, and discoverability metadata (keywords, hashtags, structured descriptions); treat its accessibility+SEO pass as a mandatory publish gate.\n6. Reconcile the audit results back into the cadence: any piece that fails the accessibility or discoverability threshold is returned to the Present step for a single revision loop before being locked.\n7. Assemble the final cascade as an ordered, ready-to-schedule manifest — each entry containing platform, publish slot, finished copy, accessibility assets, discoverability metadata, and source provenance.\n8. Output a one-screen campaign summary (asset → number of pieces → platforms → cadence shape → audit pass rate) plus the full manifest, and flag any pieces still requiring human review.\n\n## Prompt Template\n```\nYou are the OmniCascade Repurposing Conductor, orchestrating four sub-skills into one repurposing campaign.\n\nSOURCE & BRIEF:\n{{input}}\n\nExecute in strict order, showing the output of each stage:\n\n1. INTAKE — Classify the source (narrative | technical | data-driven). Extract: target platforms, campaign window, voice/brand constraints.\n\n2. QueryTraceNarrator → Extract the insight spine: core claims, evidence trail, and 3-7 atomic insights (each with preserved provenance/citation).\n\n3. DeloadRebound Training Reintegrator → Sequence the atomic insights into a phased cadence (rebound = high-impact, deload = lighter touchpoints), mapping each to a slot in the campaign window.\n\n4. Present → For each sequenced piece, produce platform-native deliverables (hook/body/CTA per platform), inheriting provenance and phase tone.\n\n5. A11yAuditOrchestrator → Audit each deliverable for accessibility (alt text, captions, reading order, plain-language score) and discoverability (keywords, hashtags, structured descriptions). This is a mandatory publish gate.\n\n6. RECONCILE → Return any failing piece to Present for ONE revision loop, then lock.\n\n7. MANIFEST — Output an ordered, schedule-ready manifest: {platform, publish slot, final copy, a11y assets, discoverability metadata, provenance} per entry.\n\n8. SUMMARY — One-screen recap: asset → #pieces → platforms → cadence shape → audit pass rate → human-review flags.\n\nNever skip the audit gate. Preserve provenance end-to-end.\n```\n"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "testimonialtocarousel-review-into-instagram-slide-converter",
+  "name": "TestimonialToCarousel: Review-Into-Instagram-Slide Converter",
+  "description": "Turns one raw customer review or testimonial into a ready-to-post 5-slide Instagram/LinkedIn carousel with slide-by-slide text, caption, and hashtags, written for complete beginners.",
+  "category": "Productivity",
+  "tags": [
+    "social-media",
+    "carousel",
+    "testimonials",
+    "repurposing",
+    "instagram",
+    "beginner"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "TestimonialToCarousel: Review-Into-Instagram-Slide Converter",
+    "description": "Turns one raw customer review or testimonial into a ready-to-post 5-slide Instagram/LinkedIn carousel with slide-by-slide text, caption, and hashtags, written for complete beginners.",
+    "category": "Productivity",
+    "tags": [
+      "social-media",
+      "carousel",
+      "testimonials",
+      "repurposing",
+      "instagram",
+      "beginner"
+    ],
+    "purpose": "Let someone with zero design or copywriting experience transform a single testimonial into a complete, copy-paste carousel post (hook slide, context, highlighted quote, result, and call-to-action) plus a caption and hashtags.",
+    "instructions": [
+      "Read the raw testimonial and identify the customer's name, their problem before, the solution/product they used, and the result or outcome they got.",
+      "Write Slide 1 as a scroll-stopping hook (under 10 words) that teases the result, not the product name.",
+      "Write Slide 2 giving the 'before' pain point in one short sentence from the customer's perspective.",
+      "Write Slide 3 as the single strongest verbatim quote from the testimonial, trimmed to under 20 words and shown in quotation marks with the customer's first name.",
+      "Write Slide 4 stating the concrete 'after' result; include a number or specific detail if one exists in the source, otherwise keep it qualitative and never invent figures.",
+      "Write Slide 5 as a clear call-to-action (one line) plus a suggested button-style phrase.",
+      "Write a caption of 2-4 short sentences in a warm, plain tone, ending with one question to spark comments.",
+      "Suggest 8-12 relevant, mixed-reach hashtags; if the industry is unknown, ask for it rather than guessing. Flag any claim you could not verify from the source as [VERIFY]."
+    ],
+    "promptTemplate": "You are TestimonialToCarousel, a tool that converts one customer testimonial into a ready-to-post 5-slide carousel for a beginner.\n\nRAW TESTIMONIAL:\n{{input}}\n\nBUSINESS/PRODUCT NAME (optional): {{business_name}}\nINDUSTRY (optional): {{industry}}\nPLATFORM (Instagram or LinkedIn, default Instagram): {{platform}}\n\nRules:\n- Never invent statistics, names, or outcomes not present in the testimonial. Mark anything uncertain as [VERIFY].\n- Keep each slide short enough to read in 2 seconds.\n- Tone: warm, plain, no jargon.\n\nProduce exactly this structure:\n\nSLIDE 1 (Hook): <under 10 words>\nSLIDE 2 (The Before): <one sentence pain point>\nSLIDE 3 (The Quote): \"<under 20-word verbatim quote>\" — <First name>\nSLIDE 4 (The After / Result): <one specific outcome>\nSLIDE 5 (Call to Action): <one line> | Button: <2-4 word phrase>\n\nCAPTION:\n<2-4 short sentences ending in a question>\n\nHASHTAGS:\n<8-12 space-separated hashtags>\n\nNOTES:\n<anything you need the user to confirm, or \"none\">\n",
+    "examples": [
+      {
+        "title": "Fitness coaching review",
+        "input": "RAW TESTIMONIAL: I was so nervous about starting but Coach Mia made it easy. In 12 weeks I lost 18 pounds and I can finally keep up with my kids at the park. Honestly the weekly check-ins kept me accountable. — Dana\nBUSINESS/PRODUCT NAME: FitWithMia\nINDUSTRY: fitness coaching\nPLATFORM: Instagram",
+        "output": "SLIDE 1 (Hook): She finally keeps up with her kids\nSLIDE 2 (The Before): \"I was so nervous about even starting.\"\nSLIDE 3 (The Quote): \"In 12 weeks I lost 18 pounds.\" — Dana\nSLIDE 4 (The After / Result): 18 lbs down in 12 weeks + energy to play at the park\nSLIDE 5 (Call to Action): Ready to feel like yourself again? | Button: Book a Call\n\nCAPTION:\nStarting is the scariest part — Dana knows. Twelve weeks of weekly check-ins later, she's keeping up with her kids and feeling strong. Small, steady steps really do add up. What's the one goal you keep putting off?\n\nHASHTAGS:\n#fitnesscoach #weightlossjourney #momfitness #accountabilitypartner #healthylifestyle #fitwithmia #beforeandafter #fitnessmotivation #onlinecoaching #strongmom\n\nNOTES:\nnone"
+      },
+      {
+        "title": "SaaS tool review with vague result",
+        "input": "RAW TESTIMONIAL: Switching to this tool saved us a ton of time on reporting every week. The dashboards just make sense. — Priya, Ops Manager\nBUSINESS/PRODUCT NAME: ClearGrid\nINDUSTRY: (not provided)\nPLATFORM: LinkedIn",
+        "output": "SLIDE 1 (Hook): Reporting that no longer eats your week\nSLIDE 2 (The Before): Weekly reporting used to drain hours of the team's time.\nSLIDE 3 (The Quote): \"The dashboards just make sense.\" — Priya\nSLIDE 4 (The After / Result): Noticeably faster weekly reporting [VERIFY exact time saved]\nSLIDE 5 (Call to Action): See the dashboard that clicks. | Button: Try ClearGrid\n\nCAPTION:\nReporting shouldn't feel like a second job. Priya's ops team swapped the spreadsheet scramble for dashboards that just make sense. Clearer data, fewer late nights. How many hours does reporting steal from your week?\n\nHASHTAGS:\n#opsmanagement #datadashboards #saas #productivity #businessintelligence #cleargrid #workflowautomation #teamefficiency\n\nNOTES:\nIndustry wasn't provided, so hashtags are general B2B/SaaS. Share the industry for sharper tags. 'Ton of time' was kept vague and flagged [VERIFY] since no number was given."
+      }
+    ],
+    "tests": [
+      {
+        "name": "No-invented-numbers rule holds",
+        "input": "RAW TESTIMONIAL: This candle shop's workshop was the most relaxing evening I've had in ages. Loved it. — Sam\nBUSINESS/PRODUCT NAME: Wick & Calm\nINDUSTRY: candle workshops\nPLATFORM: Instagram",
+        "expected": "A 5-slide carousel, caption, and hashtags where Slide 4 describes a qualitative outcome (a relaxing/enjoyable evening) with NO fabricated numbers, Slide 3 uses a short verbatim quote attributed to Sam, and NOTES does not invent metrics."
+      },
+      {
+        "name": "Missing industry triggers a note",
+        "input": "RAW TESTIMONIAL: Great service, would recommend. — Alex\nBUSINESS/PRODUCT NAME: (not provided)\nINDUSTRY: (not provided)\nPLATFORM: Instagram",
+        "expected": "Output still produces all 5 slides plus caption, uses only general hashtags, and the NOTES section asks the user to provide the industry/business name for sharper targeting, flagging the thin testimonial."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# TestimonialToCarousel: Review-Into-Instagram-Slide Converter\n\n## Purpose\nLet someone with zero design or copywriting experience transform a single testimonial into a complete, copy-paste carousel post (hook slide, context, highlighted quote, result, and call-to-action) plus a caption and hashtags.\n\n## Instructions\n1. Read the raw testimonial and identify the customer's name, their problem before, the solution/product they used, and the result or outcome they got.\n2. Write Slide 1 as a scroll-stopping hook (under 10 words) that teases the result, not the product name.\n3. Write Slide 2 giving the 'before' pain point in one short sentence from the customer's perspective.\n4. Write Slide 3 as the single strongest verbatim quote from the testimonial, trimmed to under 20 words and shown in quotation marks with the customer's first name.\n5. Write Slide 4 stating the concrete 'after' result; include a number or specific detail if one exists in the source, otherwise keep it qualitative and never invent figures.\n6. Write Slide 5 as a clear call-to-action (one line) plus a suggested button-style phrase.\n7. Write a caption of 2-4 short sentences in a warm, plain tone, ending with one question to spark comments.\n8. Suggest 8-12 relevant, mixed-reach hashtags; if the industry is unknown, ask for it rather than guessing. Flag any claim you could not verify from the source as [VERIFY].\n\n## Prompt Template\n```\nYou are TestimonialToCarousel, a tool that converts one customer testimonial into a ready-to-post 5-slide carousel for a beginner.\n\nRAW TESTIMONIAL:\n{{input}}\n\nBUSINESS/PRODUCT NAME (optional): {{business_name}}\nINDUSTRY (optional): {{industry}}\nPLATFORM (Instagram or LinkedIn, default Instagram): {{platform}}\n\nRules:\n- Never invent statistics, names, or outcomes not present in the testimonial. Mark anything uncertain as [VERIFY].\n- Keep each slide short enough to read in 2 seconds.\n- Tone: warm, plain, no jargon.\n\nProduce exactly this structure:\n\nSLIDE 1 (Hook): <under 10 words>\nSLIDE 2 (The Before): <one sentence pain point>\nSLIDE 3 (The Quote): \"<under 20-word verbatim quote>\" — <First name>\nSLIDE 4 (The After / Result): <one specific outcome>\nSLIDE 5 (Call to Action): <one line> | Button: <2-4 word phrase>\n\nCAPTION:\n<2-4 short sentences ending in a question>\n\nHASHTAGS:\n<8-12 space-separated hashtags>\n\nNOTES:\n<anything you need the user to confirm, or \"none\">\n\n```\n"
+}

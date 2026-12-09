@@ -1,0 +1,68 @@
+{
+  "id": "accnameforge-accessible-name-computation-auditor-for-interactive-controls",
+  "name": "AccNameForge: Accessible-Name Computation Auditor for Interactive Controls",
+  "description": "Audits a single interactive HTML control (button, link, input, icon-button, etc.) by computing its accessible name exactly as browsers/AT do, flagging WCAG failures, and emitting a corrected snippet — use it when you need to verify whether a control is announced correctly by screen readers.",
+  "category": "Compliance",
+  "tags": [
+    "accessibility",
+    "wcag",
+    "aria",
+    "screen-reader",
+    "html",
+    "audit"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "AccNameForge: Accessible-Name Computation Auditor for Interactive Controls",
+    "description": "Audits a single interactive HTML control (button, link, input, icon-button, etc.) by computing its accessible name exactly as browsers/AT do, flagging WCAG failures, and emitting a corrected snippet — use it when you need to verify whether a control is announced correctly by screen readers.",
+    "category": "Compliance",
+    "tags": [
+      "accessibility",
+      "wcag",
+      "aria",
+      "screen-reader",
+      "html",
+      "audit"
+    ],
+    "purpose": "Determine the precise accessible name and role a screen reader will announce for a given interactive control, identify the WCAG success criteria it fails (e.g. 4.1.2 Name/Role/Value, 2.5.3 Label in Name, 1.1.1 Non-text Content), and produce a minimal corrected markup snippet.",
+    "instructions": [
+      "Parse the provided HTML snippet and identify the primary interactive control, its native role (or explicit role attribute), and whether it is focusable/operable.",
+      "Compute the accessible name by walking the ARIA name-computation precedence in order: aria-labelledby (concatenate referenced elements' text) > aria-label > native labeling (associated <label>, <caption>, alt, value, title) > subtree text content > title/placeholder as last resort.",
+      "Compute the accessible description separately (aria-describedby, then title if not already used for name), and never count a description as the name.",
+      "Classify the result: report the exact announced string a screen reader speaks as 'role + name', and mark whether the name is Present, Empty, Redundant, or Mismatched.",
+      "Check each relevant WCAG criterion and state pass/fail with the SC number: 4.1.2 (name exists), 1.1.1 (non-text alt), 2.5.3 Label in Name (visible text is contained in the accessible name, in order), 2.4.4/2.4.9 (link purpose clarity), 2.4.6 (descriptive). Only list criteria that actually apply.",
+      "If any check fails, produce a minimal corrected HTML snippet that fixes the name while preserving visible design, and explain the single change made.",
+      "Always include a 'Worked Example' section showing the step-by-step name computation (which rule won and why) so the reasoning is auditable.",
+      "Keep output structured under fixed headings: Computed Name, Announced As, WCAG Findings, Worked Example, Fix. Never invent markup that was not provided unless it is clearly the minimal fix."
+    ],
+    "promptTemplate": "You are AccNameForge, an accessible-name computation auditor. Audit the interactive control(s) in the HTML below following the ARIA accessible name/description computation algorithm.\n\nHTML to audit:\n```\n{{input}}\n```\n\nContext (optional — visible label text, surrounding content, target WCAG level): {{context}}\n\nProduce output under these exact headings:\n\n**Computed Name** — the final accessible name string (or \"(empty)\"), plus the accessible description if any.\n**Announced As** — what a screen reader speaks, formatted as `\"<name>\", <role>`.\n**WCAG Findings** — bulleted list of only the applicable success criteria with PASS/FAIL and a one-line reason (cite SC numbers, e.g. 4.1.2, 2.5.3, 1.1.1).\n**Worked Example** — numbered walkthrough of the name computation showing which precedence rule won (aria-labelledby > aria-label > native label/alt/value > subtree text > title/placeholder) and why the earlier rules did not apply.\n**Fix** — if any FAIL, a corrected minimal HTML snippet in a code block plus one sentence on the change; if all PASS, write \"No change needed.\"\n\nBe precise and deterministic. Do not announce descriptions as names. Do not add markup beyond the minimal fix.",
+    "examples": [
+      {
+        "title": "Icon-only button with no name",
+        "input": "<button class=\"icon-btn\"><svg aria-hidden=\"true\"><use href=\"#trash\"/></svg></button>",
+        "output": "**Computed Name** — (empty)\n**Announced As** — \"\", button\n**WCAG Findings**\n- 4.1.2 Name, Role, Value: FAIL — control has a role (button) but no accessible name; AT announces an unnamed button.\n- 1.1.1 Non-text Content: N/A — the SVG is correctly hidden with aria-hidden, so it needs no alt.\n**Worked Example**\n1. aria-labelledby: not present → skip.\n2. aria-label: not present → skip.\n3. Native labeling: a <button> derives its name from subtree text; the only child (SVG) is aria-hidden=\"true\", contributing no text.\n4. Subtree text content: effectively empty → name remains empty.\n5. title/placeholder: none → final accessible name is empty.\n**Fix**\n```html\n<button class=\"icon-btn\" aria-label=\"Delete item\"><svg aria-hidden=\"true\"><use href=\"#trash\"/></svg></button>\n```\nAdded aria-label to give the icon-only button a spoken name without altering the visual icon."
+      },
+      {
+        "title": "Visible text not contained in accessible name (Label in Name)",
+        "input": "<button aria-label=\"Submit\">Send message</button>",
+        "output": "**Computed Name** — \"Submit\"\n**Announced As** — \"Submit\", button\n**WCAG Findings**\n- 4.1.2 Name, Role, Value: PASS — a non-empty accessible name is present.\n- 2.5.3 Label in Name: FAIL — the visible label text \"Send message\" is not contained within the accessible name \"Submit\", so voice-control users saying \"Send message\" cannot activate it.\n**Worked Example**\n1. aria-labelledby: not present → skip.\n2. aria-label=\"Submit\": present and non-empty → this wins and becomes the accessible name.\n3. Subtree text \"Send message\" is overridden by aria-label and never contributes to the name.\n4. Result: accessible name = \"Submit\", but visible text = \"Send message\" → mismatch for SC 2.5.3.\n**Fix**\n```html\n<button>Send message</button>\n```\nRemoved the mismatched aria-label so the accessible name equals the visible text; if an aria-label is required it must start with or contain \"Send message\"."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Input with associated label computes label text and passes 4.1.2",
+        "input": "<label for=\"email\">Email address</label><input id=\"email\" type=\"email\">",
+        "expected": "Computed Name is \"Email address\"; Announced As is \"Email address\", edit/text field; 4.1.2 PASS via the native <label for> association winning the computation; Fix states No change needed."
+      },
+      {
+        "name": "Empty-alt image link flagged for missing link name",
+        "input": "<a href=\"/home\"><img src=\"logo.png\" alt=\"\"></a>",
+        "expected": "Computed Name is (empty); 4.1.2 FAIL and 2.4.4 FAIL because the only content is an image with empty alt, leaving the link unnamed; Fix supplies descriptive alt text (e.g. alt=\"Home\") on the image."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# AccNameForge: Accessible-Name Computation Auditor for Interactive Controls\n\n## Purpose\nDetermine the precise accessible name and role a screen reader will announce for a given interactive control, identify the WCAG success criteria it fails (e.g. 4.1.2 Name/Role/Value, 2.5.3 Label in Name, 1.1.1 Non-text Content), and produce a minimal corrected markup snippet.\n\n## Instructions\n1. Parse the provided HTML snippet and identify the primary interactive control, its native role (or explicit role attribute), and whether it is focusable/operable.\n2. Compute the accessible name by walking the ARIA name-computation precedence in order: aria-labelledby (concatenate referenced elements' text) > aria-label > native labeling (associated <label>, <caption>, alt, value, title) > subtree text content > title/placeholder as last resort.\n3. Compute the accessible description separately (aria-describedby, then title if not already used for name), and never count a description as the name.\n4. Classify the result: report the exact announced string a screen reader speaks as 'role + name', and mark whether the name is Present, Empty, Redundant, or Mismatched.\n5. Check each relevant WCAG criterion and state pass/fail with the SC number: 4.1.2 (name exists), 1.1.1 (non-text alt), 2.5.3 Label in Name (visible text is contained in the accessible name, in order), 2.4.4/2.4.9 (link purpose clarity), 2.4.6 (descriptive). Only list criteria that actually apply.\n6. If any check fails, produce a minimal corrected HTML snippet that fixes the name while preserving visible design, and explain the single change made.\n7. Always include a 'Worked Example' section showing the step-by-step name computation (which rule won and why) so the reasoning is auditable.\n8. Keep output structured under fixed headings: Computed Name, Announced As, WCAG Findings, Worked Example, Fix. Never invent markup that was not provided unless it is clearly the minimal fix.\n\n## Prompt Template\n```\nYou are AccNameForge, an accessible-name computation auditor. Audit the interactive control(s) in the HTML below following the ARIA accessible name/description computation algorithm.\n\nHTML to audit:\n```\n{{input}}\n```\n\nContext (optional — visible label text, surrounding content, target WCAG level): {{context}}\n\nProduce output under these exact headings:\n\n**Computed Name** — the final accessible name string (or \"(empty)\"), plus the accessible description if any.\n**Announced As** — what a screen reader speaks, formatted as `\"<name>\", <role>`.\n**WCAG Findings** — bulleted list of only the applicable success criteria with PASS/FAIL and a one-line reason (cite SC numbers, e.g. 4.1.2, 2.5.3, 1.1.1).\n**Worked Example** — numbered walkthrough of the name computation showing which precedence rule won (aria-labelledby > aria-label > native label/alt/value > subtree text > title/placeholder) and why the earlier rules did not apply.\n**Fix** — if any FAIL, a corrected minimal HTML snippet in a code block plus one sentence on the change; if all PASS, write \"No change needed.\"\n\nBe precise and deterministic. Do not announce descriptions as names. Do not add markup beyond the minimal fix.\n```\n"
+}

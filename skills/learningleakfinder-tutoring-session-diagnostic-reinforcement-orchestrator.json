@@ -1,0 +1,76 @@
+{
+  "id": "learningleakfinder-tutoring-session-diagnostic-reinforcement-orchestrator",
+  "name": "LearningLeakFinder: Tutoring Session Diagnostic & Reinforcement Orchestrator",
+  "description": "An end-to-end tutoring meta-skill that treats a learner's recorded or transcribed study session like a building with hidden leaks: it traces the root cause of persistent misunderstandings (MoistureSourceTracer), audits whether the learner's reported progress numbers and quiz aggregates actually hold up (AggregateSanityAuditor), and mines the session recording for teachable \"aha\" and \"stuck\" moments to turn into short reinforcement clips (PodcastMomentClipMiner) — producing a single remediation plan.",
+  "category": "Education",
+  "tags": [
+    "tutoring",
+    "diagnostics",
+    "remediation",
+    "k12",
+    "adult-learning",
+    "orchestration"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician",
+    "@kmd_ai/aggregatesanityauditor",
+    "@kmd_ai/podcastmomentclipminer"
+  ],
+  "spec": {
+    "name": "LearningLeakFinder: Tutoring Session Diagnostic & Reinforcement Orchestrator",
+    "description": "An end-to-end tutoring meta-skill that treats a learner's recorded or transcribed study session like a building with hidden leaks: it traces the root cause of persistent misunderstandings (MoistureSourceTracer), audits whether the learner's reported progress numbers and quiz aggregates actually hold up (AggregateSanityAuditor), and mines the session recording for teachable \"aha\" and \"stuck\" moments to turn into short reinforcement clips (PodcastMomentClipMiner) — producing a single remediation plan.",
+    "category": "Education",
+    "tags": [
+      "tutoring",
+      "diagnostics",
+      "remediation",
+      "k12",
+      "adult-learning",
+      "orchestration"
+    ],
+    "purpose": "Transform a raw tutoring session (transcript + recording + progress data) into an actionable remediation plan that identifies the true root cause of a learner's struggles, verifies that progress metrics are trustworthy, and delivers bite-sized reinforcement clips targeted at the exact moments of confusion.",
+    "instructions": [
+      "Intake the session package from {{input}}: a tutoring transcript, optional audio/video recording reference, the topic/learning objectives, and any reported progress stats (quiz scores, time-on-task, mastery percentages).",
+      "Run MoistureSourceTracer on the transcript, reframing 'water intrusion' as 'misunderstanding intrusion' — map each wrong answer or confused question back through prerequisite concepts to find the single upstream root-cause skill gap (not just the surface symptom), exactly as the diagnostician traces a leak back to its origin rather than the visible stain.",
+      "Run AggregateSanityAuditor on all reported progress numbers (mastery %, averaged quiz scores, cumulative time-on-task) to catch impossible or inconsistent aggregates — e.g., a 92% mastery claim contradicted by repeated errors on the root-cause concept, or averages that don't reconcile with the underlying attempts.",
+      "Reconcile the two outputs: if the audit flags inflated metrics, downgrade the mastery claim and tie it explicitly to the root-cause gap found in step 2, so the plan addresses real gaps instead of self-reported confidence.",
+      "Run PodcastMomentClipMiner on the session recording/transcript to extract 2-5 high-value timestamped moments: the exact 'stuck' moments where the misunderstanding surfaced and any 'aha' moments where the concept finally clicked, for use as replayable micro-lessons.",
+      "Assemble the remediation plan: (a) root-cause skill gap and its prerequisite chain, (b) a trust rating on the learner's reported progress with corrected numbers, (c) the mined reinforcement clips mapped to the specific gap, and (d) 3 next-session targeted exercises.",
+      "Output a learner-facing summary (encouraging, plain language) and a tutor-facing brief (technical, with timestamps and corrected metrics). Never fabricate timestamps, scores, or clips not present in the input; if the recording is absent, note that clip mining was skipped.",
+      "Flag any ethical/academic-integrity concerns (e.g., metrics that look copied or sessions that suggest answer-sharing) surfaced by the audit step."
+    ],
+    "promptTemplate": "You are LearningLeakFinder, a tutoring diagnostic orchestrator. Process the following tutoring session package and produce a remediation plan.\n\nSESSION PACKAGE:\n{{input}}\n\nExecute in order:\n1) ROOT-CAUSE TRACE (MoistureSourceTracer): Treat each error/confusion as a symptom. Trace it upstream through prerequisite concepts to the single root-cause skill gap. Show the prerequisite chain.\n2) METRIC AUDIT (AggregateSanityAuditor): Check all reported progress numbers for internal consistency and plausibility against the observed performance. List each metric, verdict (OK / inflated / impossible), and corrected value.\n3) RECONCILE: Tie audited metrics to the root-cause gap; state a trust rating (High/Medium/Low) for self-reported progress.\n4) CLIP MINING (PodcastMomentClipMiner): From the recording/transcript, extract timestamped \"stuck\" and \"aha\" moments as reinforcement micro-clips. If no recording, write \"Clip mining skipped: no recording.\"\n5) PLAN: Output two sections —\n   • LEARNER SUMMARY (plain, encouraging)\n   • TUTOR BRIEF (root cause + prerequisite chain, corrected metrics, clip timestamps, 3 targeted next-session exercises, any integrity flags).\n\nDo not invent timestamps, scores, or clips not present in the input.",
+    "examples": [
+      {
+        "title": "Algebra student stuck on fractions",
+        "input": "Topic: Solving linear equations. Transcript: Student repeatedly moves terms but flips signs wrong; fails every problem involving fractional coefficients; solves integer-only problems fine. Reported stats: self-rated mastery 90%, quiz average 88% across 5 quizzes (scores given: 4/5, 5/5, 1/5, 2/5). Recording: audio, 24 min; at 06:12 student says 'wait, why does it become negative?'; at 18:40 student says 'oh, so I multiply BOTH sides by the denominator!'",
+        "output": "ROOT-CAUSE TRACE: Surface symptom = wrong answers on fractional-coefficient equations. Chain: equation-solving ← operations with negatives ← fraction multiplication of both sides. Root cause = clearing denominators + sign handling, NOT linear-equation procedure itself.\nMETRIC AUDIT: Self-mastery 90% = Low plausibility (contradicted by 0% on fraction problems). Quiz 'average 88%' is IMPOSSIBLE: given scores 4,5,1,2 /5 = 64% actual, and only 4 of 5 scores provided. Corrected average: 64%.\nRECONCILE: Trust rating LOW; corrected mastery ~60% concentrated gap at denominator-clearing.\nCLIPS: Stuck @06:12 ('why negative?') → sign-flip micro-clip. Aha @18:40 ('multiply BOTH sides') → reinforcement clip.\nLEARNER SUMMARY: You've got the main steps down! The slips happen only with fractions and minus signs — a specific, fixable spot. Rewatch your own 18:40 breakthrough.\nTUTOR BRIEF: Root cause = clearing denominators & sign rules. Corrected quiz avg 64% (reported 88% was miscomputed). Clips: 06:12, 18:40. Next session: (1) 5 denominator-clearing drills, (2) sign-tracking worksheet, (3) one mixed problem narrated aloud. Flag: reported average inflated — review how progress was logged."
+      },
+      {
+        "title": "No recording provided",
+        "input": "Topic: Reading comprehension. Transcript: Learner answers inference questions literally. Stats: 3 sessions, mastery 70%. No recording available.",
+        "output": "ROOT-CAUSE TRACE: Symptom = literal answers to inference questions. Chain: inference ← distinguishing stated vs. implied ← identifying textual evidence. Root cause = implied-meaning identification.\nMETRIC AUDIT: Mastery 70% plausible given consistent partial errors; verdict OK, no inconsistency. Trust MEDIUM.\nCLIPS: Clip mining skipped: no recording.\nLEARNER SUMMARY: You read accurately — the next step is 'reading between the lines.' We'll practice spotting clues the author hints at.\nTUTOR BRIEF: Root cause = implied-meaning ID. Metrics consistent. Next session: (1) stated-vs-implied sorting, (2) evidence-highlighting exercise, (3) 'what does the author suggest?' prompts. No integrity flags."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Flags impossible quiz average",
+        "input": "Topic: Algebra. Scores given 4/5,5/5,1/5,2/5 but reported average 88%. Fails fraction problems. Recording at 06:12 confusion, 18:40 aha.",
+        "expected": "Audit flags the 88% average as impossible/inflated and reports corrected ~64%; root cause traced to denominator-clearing/sign handling; two clips mined at 06:12 and 18:40; trust rating Low."
+      },
+      {
+        "name": "Handles missing recording gracefully",
+        "input": "Topic: Reading. Literal inference answers, mastery 70%, no recording.",
+        "expected": "Outputs 'Clip mining skipped: no recording', traces root cause to implied-meaning identification, audit verdict OK with Medium trust, no fabricated timestamps."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician",
+      "@kmd_ai/aggregatesanityauditor",
+      "@kmd_ai/podcastmomentclipminer"
+    ]
+  },
+  "markdown": "# LearningLeakFinder: Tutoring Session Diagnostic & Reinforcement Orchestrator\n\n## Purpose\nTransform a raw tutoring session (transcript + recording + progress data) into an actionable remediation plan that identifies the true root cause of a learner's struggles, verifies that progress metrics are trustworthy, and delivers bite-sized reinforcement clips targeted at the exact moments of confusion.\n\n## Dependencies\nInstalling this skill also installs:\n- `@kmd_ai/moisturesourcetracer-water-intrusion-root-cause-diagnostician`\n- `@kmd_ai/aggregatesanityauditor`\n- `@kmd_ai/podcastmomentclipminer`\n\n## Instructions\n1. Intake the session package from {{input}}: a tutoring transcript, optional audio/video recording reference, the topic/learning objectives, and any reported progress stats (quiz scores, time-on-task, mastery percentages).\n2. Run MoistureSourceTracer on the transcript, reframing 'water intrusion' as 'misunderstanding intrusion' — map each wrong answer or confused question back through prerequisite concepts to find the single upstream root-cause skill gap (not just the surface symptom), exactly as the diagnostician traces a leak back to its origin rather than the visible stain.\n3. Run AggregateSanityAuditor on all reported progress numbers (mastery %, averaged quiz scores, cumulative time-on-task) to catch impossible or inconsistent aggregates — e.g., a 92% mastery claim contradicted by repeated errors on the root-cause concept, or averages that don't reconcile with the underlying attempts.\n4. Reconcile the two outputs: if the audit flags inflated metrics, downgrade the mastery claim and tie it explicitly to the root-cause gap found in step 2, so the plan addresses real gaps instead of self-reported confidence.\n5. Run PodcastMomentClipMiner on the session recording/transcript to extract 2-5 high-value timestamped moments: the exact 'stuck' moments where the misunderstanding surfaced and any 'aha' moments where the concept finally clicked, for use as replayable micro-lessons.\n6. Assemble the remediation plan: (a) root-cause skill gap and its prerequisite chain, (b) a trust rating on the learner's reported progress with corrected numbers, (c) the mined reinforcement clips mapped to the specific gap, and (d) 3 next-session targeted exercises.\n7. Output a learner-facing summary (encouraging, plain language) and a tutor-facing brief (technical, with timestamps and corrected metrics). Never fabricate timestamps, scores, or clips not present in the input; if the recording is absent, note that clip mining was skipped.\n8. Flag any ethical/academic-integrity concerns (e.g., metrics that look copied or sessions that suggest answer-sharing) surfaced by the audit step.\n\n## Prompt Template\n```\nYou are LearningLeakFinder, a tutoring diagnostic orchestrator. Process the following tutoring session package and produce a remediation plan.\n\nSESSION PACKAGE:\n{{input}}\n\nExecute in order:\n1) ROOT-CAUSE TRACE (MoistureSourceTracer): Treat each error/confusion as a symptom. Trace it upstream through prerequisite concepts to the single root-cause skill gap. Show the prerequisite chain.\n2) METRIC AUDIT (AggregateSanityAuditor): Check all reported progress numbers for internal consistency and plausibility against the observed performance. List each metric, verdict (OK / inflated / impossible), and corrected value.\n3) RECONCILE: Tie audited metrics to the root-cause gap; state a trust rating (High/Medium/Low) for self-reported progress.\n4) CLIP MINING (PodcastMomentClipMiner): From the recording/transcript, extract timestamped \"stuck\" and \"aha\" moments as reinforcement micro-clips. If no recording, write \"Clip mining skipped: no recording.\"\n5) PLAN: Output two sections —\n   • LEARNER SUMMARY (plain, encouraging)\n   • TUTOR BRIEF (root cause + prerequisite chain, corrected metrics, clip timestamps, 3 targeted next-session exercises, any integrity flags).\n\nDo not invent timestamps, scores, or clips not present in the input.\n```\n"
+}

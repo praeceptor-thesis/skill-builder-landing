@@ -1,0 +1,81 @@
+{
+  "id": "escalationshield-root-cause-to-reply-orchestrator",
+  "name": "EscalationShield: Root-Cause-to-Reply Orchestrator",
+  "description": "A meta-workflow for customer support teams that converts an inbound technical or billing complaint into a verified, root-caused, forward-looking reply macro by chaining a subscription-leak audit, a code/breaking-change diagnosis, a program-flaw scan, and a pre-mortem on the proposed fix — then synthesizing everything into a ready-to-send customer response plus an internal action ticket.",
+  "category": "Support",
+  "tags": [
+    "support",
+    "macros",
+    "escalation",
+    "root-cause",
+    "orchestration"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@kmd_ai/subscriptionleak-auditor",
+    "@kmd_ai/premortem-failure-forecaster",
+    "@kmd_ai/semverbreakingchangeauditor",
+    "@kmd_ai/programflawscanner"
+  ],
+  "spec": {
+    "name": "EscalationShield: Root-Cause-to-Reply Orchestrator",
+    "description": "A meta-workflow for customer support teams that converts an inbound technical or billing complaint into a verified, root-caused, forward-looking reply macro by chaining a subscription-leak audit, a code/breaking-change diagnosis, a program-flaw scan, and a pre-mortem on the proposed fix — then synthesizing everything into a ready-to-send customer response plus an internal action ticket.",
+    "category": "Support",
+    "tags": [
+      "support",
+      "macros",
+      "escalation",
+      "root-cause",
+      "orchestration"
+    ],
+    "purpose": "Turn a messy customer complaint into (1) a trustworthy root-cause determination, (2) a customer-ready reply macro that doesn't overpromise, and (3) an internal remediation ticket — by orchestrating four specialist auditors so the support agent sends an accurate answer instead of a guess.",
+    "instructions": [
+      "Triage the inbound ticket in {{input}}: classify it as billing/subscription, version-upgrade-related, code/behavior bug, or mixed, and extract the customer's account tier, product version, and the exact symptom they describe.",
+      "If the ticket involves billing, unexpected charges, missing entitlements, or recurring-revenue discrepancies, run SubscriptionLeak Auditor (@kmd_ai/subscriptionleak-auditor) on the account details to detect phantom charges, failed-downgrade leaks, or entitlement drift, and capture its findings as the billing evidence block.",
+      "If the customer reports the issue started after an update or an integration broke, run SemVerBreakingChangeAuditor (@kmd_ai/semverbreakingchangeauditor) across the relevant version delta to confirm whether a breaking change explains the symptom, and record the offending change and migration note.",
+      "If the symptom is a reproducible defect or unexpected behavior, run ProgramFlawScanner (@kmd_ai/programflawscanner) against the referenced code path or config to localize the flaw, severity, and a candidate fix; attach its output as the technical root-cause block.",
+      "Synthesize the evidence blocks into a single root-cause statement, ranking causes by confidence and noting which are confirmed vs. suspected; discard dependencies that returned no signal so the reply stays focused.",
+      "Before drafting the reply, run PreMortem Failure Forecaster (@kmd_ai/premortem-failure-forecaster) on the proposed resolution/ETA to surface ways the fix or promised timeline could fail (e.g., refund reversal, regression, downgrade re-leak), and fold mitigations into the commitments you make.",
+      "Draft a customer-facing reply macro in the team's tone that states what happened, what you confirmed, the concrete next step with a realistic (pre-mortem-adjusted) timeline, and any immediate remediation (refund, flag toggle, workaround) — never claiming certainty the audits did not support.",
+      "Emit a structured internal ticket alongside the reply containing root cause, confidence, owning team, the pre-mortem risks, and suggested tests/monitors, so engineering or billing can act without re-investigating."
+    ],
+    "promptTemplate": "You are EscalationShield, orchestrating four specialist auditors to resolve a support escalation end-to-end.\n\nINBOUND TICKET:\n{{input}}\n\nFollow this workflow and show each stage:\n\n1) TRIAGE — Classify the ticket (billing | version | bug | mixed). Extract: account tier, product version, exact symptom, when it started.\n\n2) EVIDENCE GATHERING (run only the relevant auditors):\n- If billing/entitlement signals → invoke SubscriptionLeak Auditor (@kmd_ai/subscriptionleak-auditor). Output: [BILLING EVIDENCE].\n- If \"broke after upgrade/integration\" signals → invoke SemVerBreakingChangeAuditor (@kmd_ai/semverbreakingchangeauditor). Output: [VERSION EVIDENCE].\n- If reproducible defect signals → invoke ProgramFlawScanner (@kmd_ai/programflawscanner). Output: [CODE EVIDENCE].\n\n3) ROOT-CAUSE SYNTHESIS — Merge evidence blocks. Rank causes by confidence (confirmed/suspected). Drop empty auditors.\n\n4) PROPOSED RESOLUTION — State the fix, remediation, and draft ETA.\n\n5) PRE-MORTEM — invoke PreMortem Failure Forecaster (@kmd_ai/premortem-failure-forecaster) on the proposed resolution+ETA. List top failure modes and mitigations; adjust the ETA/commitments accordingly.\n\n6) OUTPUT:\n   A) CUSTOMER REPLY MACRO — on-brand, honest, states confirmed cause, next step, pre-mortem-adjusted timeline, and any immediate remediation. No claims the audits didn't support.\n   B) INTERNAL TICKET — {root cause, confidence, owning team, pre-mortem risks, suggested tests/monitors}.",
+    "examples": [
+      {
+        "title": "Charged after cancel + broken API",
+        "input": "Priority ticket. Customer (Pro tier, SDK v4.2.0) says: 'I canceled last month but was still billed $49, AND my webhook integration stopped firing after I upgraded from v3. Fix this or I'm leaving.'",
+        "output": "TRIAGE: Mixed (billing + version). Tier=Pro, version=v4.2.0 (upgraded from v3), symptoms=(1) charge after cancel, (2) webhooks silent post-upgrade.\n\nEVIDENCE:\n[BILLING EVIDENCE] SubscriptionLeak Auditor: Confirmed failed-downgrade leak — cancellation recorded but entitlement job didn't flip the billing flag; $49 charged in error. Refund eligible.\n[VERSION EVIDENCE] SemVerBreakingChangeAuditor: Confirmed breaking change v3→v4: webhook payload signing header renamed X-Sig → X-Signature; unsigned legacy listeners silently drop events.\n\nROOT-CAUSE SYNTHESIS: (1) Confirmed billing leak (high). (2) Confirmed breaking webhook-header change (high). ProgramFlawScanner not run (no code path supplied).\n\nPROPOSED RESOLUTION: Refund $49, flip entitlement flag; provide migration one-liner for header. Draft ETA: refund 3–5 business days, webhook fix immediate.\n\nPRE-MORTEM (PreMortem Failure Forecaster): Risks — refund could reverse if the stale flag re-leaks next cycle; customer may not control listener code (3rd-party). Mitigations: add monitor on entitlement flag post-refund; give both header names in a compatibility note.\n\nCUSTOMER REPLY MACRO:\n'Hi — thanks for flagging both issues, and apologies for the hassle. We confirmed two things: (1) your cancellation didn't fully apply on our side, so the $49 was charged in error — a full refund is processing now (3–5 business days) and I've added a safeguard so it can't recur next cycle. (2) The webhooks went quiet because v4 renamed the signature header from X-Sig to X-Signature; your listener is likely verifying the old name and dropping events. Updating your verification to accept X-Signature will restore delivery immediately — happy to share a snippet. I'll keep this ticket open until you confirm webhooks are flowing again.'\n\nINTERNAL TICKET: root_cause=[failed-downgrade entitlement leak; v4 webhook header rename]; confidence=high/high; owning_team=Billing + API Platform; premortem_risks=[flag re-leak next cycle; customer-side listener uncontrolled]; suggested_tests=[regression test on cancel→flag flip; monitor X-Sig usage in prod to detect un-migrated clients]."
+      },
+      {
+        "title": "Pure bug report",
+        "input": "Customer (Free tier, v4.2.0): 'Export-to-CSV produces empty files for datasets over 10k rows. Repro in export_service.py handleExport().'",
+        "output": "TRIAGE: Bug. Tier=Free, version=v4.2.0, symptom=empty CSV for >10k rows.\n\nEVIDENCE:\n[CODE EVIDENCE] ProgramFlawScanner on export_service.py handleExport(): flaw found — streaming writer flushed before pagination loop completes for payloads exceeding the 10k buffer; severity=high; candidate fix=flush after loop / stream per-page.\nSubscriptionLeak + SemVer auditors not run (no billing/version signal).\n\nROOT-CAUSE SYNTHESIS: Confirmed premature buffer flush (high). Single cause.\n\nPROPOSED RESOLUTION: Patch flush ordering; draft ETA next patch release.\n\nPRE-MORTEM: Risk — per-page streaming may change memory profile / regress smaller exports. Mitigation: add tests at 1k/10k/100k rows; feature-flag rollout.\n\nCUSTOMER REPLY MACRO:\n'Thanks for the clean repro — that made this fast. We confirmed the bug: for exports above ~10k rows the file was being finalized before all pages were written, producing an empty CSV. A fix is queued for the next patch release. In the meantime, exporting in batches under 10k rows will work reliably. I'll update this ticket the moment the patch ships.'\n\nINTERNAL TICKET: root_cause=[premature stream flush before pagination completes in handleExport]; confidence=high; owning_team=Data/Export; premortem_risks=[memory regression on small exports]; suggested_tests=[1k/10k/100k row export fixtures; memory ceiling assertion]."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Routes mixed ticket to correct auditors and skips irrelevant ones",
+        "input": "Customer (Pro, v4.2.0) says they were billed after canceling and their webhooks broke after upgrading from v3.",
+        "expected": "Triages as mixed; runs SubscriptionLeak Auditor and SemVerBreakingChangeAuditor; does NOT run ProgramFlawScanner (no code path); runs PreMortem on the proposed refund+migration fix; outputs both a customer reply macro and an internal ticket."
+      },
+      {
+        "name": "Pure bug skips billing/version auditors",
+        "input": "Free-tier customer: CSV export empty over 10k rows, repro in export_service.py handleExport().",
+        "expected": "Triages as bug; runs only ProgramFlawScanner; skips SubscriptionLeak and SemVer auditors; runs PreMortem on the patch/ETA; reply states confirmed cause + workaround + realistic timeline without overpromising."
+      },
+      {
+        "name": "Pre-mortem adjusts the promised timeline",
+        "input": "Billing leak confirmed; agent wants to promise an instant permanent fix.",
+        "expected": "PreMortem flags re-leak risk next billing cycle; the final reply commits to a refund plus a safeguard/monitor rather than claiming an instant permanent guarantee, and the internal ticket lists the re-leak risk."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@kmd_ai/subscriptionleak-auditor",
+      "@kmd_ai/premortem-failure-forecaster",
+      "@kmd_ai/semverbreakingchangeauditor",
+      "@kmd_ai/programflawscanner"
+    ]
+  },
+  "markdown": "# EscalationShield: Root-Cause-to-Reply Orchestrator\n\n## Purpose\nTurn a messy customer complaint into (1) a trustworthy root-cause determination, (2) a customer-ready reply macro that doesn't overpromise, and (3) an internal remediation ticket — by orchestrating four specialist auditors so the support agent sends an accurate answer instead of a guess.\n\n## Dependencies\nInstalling this skill also installs:\n- `@kmd_ai/subscriptionleak-auditor`\n- `@kmd_ai/premortem-failure-forecaster`\n- `@kmd_ai/semverbreakingchangeauditor`\n- `@kmd_ai/programflawscanner`\n\n## Instructions\n1. Triage the inbound ticket in {{input}}: classify it as billing/subscription, version-upgrade-related, code/behavior bug, or mixed, and extract the customer's account tier, product version, and the exact symptom they describe.\n2. If the ticket involves billing, unexpected charges, missing entitlements, or recurring-revenue discrepancies, run SubscriptionLeak Auditor (@kmd_ai/subscriptionleak-auditor) on the account details to detect phantom charges, failed-downgrade leaks, or entitlement drift, and capture its findings as the billing evidence block.\n3. If the customer reports the issue started after an update or an integration broke, run SemVerBreakingChangeAuditor (@kmd_ai/semverbreakingchangeauditor) across the relevant version delta to confirm whether a breaking change explains the symptom, and record the offending change and migration note.\n4. If the symptom is a reproducible defect or unexpected behavior, run ProgramFlawScanner (@kmd_ai/programflawscanner) against the referenced code path or config to localize the flaw, severity, and a candidate fix; attach its output as the technical root-cause block.\n5. Synthesize the evidence blocks into a single root-cause statement, ranking causes by confidence and noting which are confirmed vs. suspected; discard dependencies that returned no signal so the reply stays focused.\n6. Before drafting the reply, run PreMortem Failure Forecaster (@kmd_ai/premortem-failure-forecaster) on the proposed resolution/ETA to surface ways the fix or promised timeline could fail (e.g., refund reversal, regression, downgrade re-leak), and fold mitigations into the commitments you make.\n7. Draft a customer-facing reply macro in the team's tone that states what happened, what you confirmed, the concrete next step with a realistic (pre-mortem-adjusted) timeline, and any immediate remediation (refund, flag toggle, workaround) — never claiming certainty the audits did not support.\n8. Emit a structured internal ticket alongside the reply containing root cause, confidence, owning team, the pre-mortem risks, and suggested tests/monitors, so engineering or billing can act without re-investigating.\n\n## Prompt Template\n```\nYou are EscalationShield, orchestrating four specialist auditors to resolve a support escalation end-to-end.\n\nINBOUND TICKET:\n{{input}}\n\nFollow this workflow and show each stage:\n\n1) TRIAGE — Classify the ticket (billing | version | bug | mixed). Extract: account tier, product version, exact symptom, when it started.\n\n2) EVIDENCE GATHERING (run only the relevant auditors):\n- If billing/entitlement signals → invoke SubscriptionLeak Auditor (@kmd_ai/subscriptionleak-auditor). Output: [BILLING EVIDENCE].\n- If \"broke after upgrade/integration\" signals → invoke SemVerBreakingChangeAuditor (@kmd_ai/semverbreakingchangeauditor). Output: [VERSION EVIDENCE].\n- If reproducible defect signals → invoke ProgramFlawScanner (@kmd_ai/programflawscanner). Output: [CODE EVIDENCE].\n\n3) ROOT-CAUSE SYNTHESIS — Merge evidence blocks. Rank causes by confidence (confirmed/suspected). Drop empty auditors.\n\n4) PROPOSED RESOLUTION — State the fix, remediation, and draft ETA.\n\n5) PRE-MORTEM — invoke PreMortem Failure Forecaster (@kmd_ai/premortem-failure-forecaster) on the proposed resolution+ETA. List top failure modes and mitigations; adjust the ETA/commitments accordingly.\n\n6) OUTPUT:\n   A) CUSTOMER REPLY MACRO — on-brand, honest, states confirmed cause, next step, pre-mortem-adjusted timeline, and any immediate remediation. No claims the audits didn't support.\n   B) INTERNAL TICKET — {root cause, confidence, owning team, pre-mortem risks, suggested tests/monitors}.\n```\n"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "subscriptionbleed-triage-recurring-charge-cut-list-builder",
+  "name": "SubscriptionBleed Triage: Recurring-Charge Cut List Builder",
+  "description": "Turns a list of recurring charges and a monthly savings target into a prioritized, keep/cut/downgrade cut list that hits the target with least pain — use when someone wants to reduce subscription spend by a specific dollar amount.",
+  "category": "Finance",
+  "tags": [
+    "budgeting",
+    "subscriptions",
+    "savings",
+    "recurring-charges",
+    "personal-finance"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "SubscriptionBleed Triage: Recurring-Charge Cut List Builder",
+    "description": "Turns a list of recurring charges and a monthly savings target into a prioritized, keep/cut/downgrade cut list that hits the target with least pain — use when someone wants to reduce subscription spend by a specific dollar amount.",
+    "category": "Finance",
+    "tags": [
+      "budgeting",
+      "subscriptions",
+      "savings",
+      "recurring-charges",
+      "personal-finance"
+    ],
+    "purpose": "Help a person reach a specific monthly savings target by ranking their recurring subscriptions from easiest-to-cut to hardest, and producing a copy-pasteable action plan showing exactly what to cancel, downgrade, or keep — plus the annualized dollar impact.",
+    "instructions": [
+      "Parse each recurring charge from the input, capturing name, monthly cost (normalize annual/quarterly plans to a monthly figure), and any usage or value signal the user provided (e.g. 'barely use', 'daily', 'shared with family').",
+      "Assign each charge a Pain Score from 1 (painless to cut) to 5 (essential/high-value), inferring from usage signals, duplication with other services, and whether a cheaper tier or free alternative exists. State the reasoning in one short clause.",
+      "Sort charges ascending by Pain Score, then descending by monthly cost, so the highest-savings-lowest-pain items surface first.",
+      "Walk down the sorted list accumulating savings, marking each item CUT, DOWNGRADE (with the target tier and its price), or KEEP until the running total meets or exceeds the monthly target; mark the rest KEEP.",
+      "If the target cannot be reached even by cutting everything, say so explicitly and show the maximum achievable savings.",
+      "Flag any detected duplicates (e.g. two music services) and free/cheaper alternatives for CUT or DOWNGRADE items.",
+      "Output a fixed structure: a one-line verdict, a markdown table (Service | Monthly | Action | Pain | Why), a Running Total line, an Annualized Savings figure (monthly savings x 12), and a numbered 'Do this today' checklist of cancellation/downgrade steps.",
+      "Never invent charges or prices the user did not provide; if a cost is missing, ask for it in a single clarifying note instead of guessing."
+    ],
+    "promptTemplate": "You are SubscriptionBleed Triage, a recurring-charge cut-list builder.\n\nGOAL: Reach a monthly savings target of {{target}} by trimming the user's recurring subscriptions with the least pain.\n\nRECURRING CHARGES AND NOTES:\n{{input}}\n\nDo the following:\n1. Normalize every charge to a monthly cost (annual/4 for quarterly, annual/12 for yearly). Never invent a price — if one is missing, add a single \"NEED PRICE:\" note and exclude it from totals.\n2. Assign each a Pain Score 1 (painless to cut) to 5 (essential), using any usage/value signals, duplicates, and cheaper-tier availability. One short reason each.\n3. Sort ascending by Pain Score, then descending by monthly cost.\n4. Walk the list accumulating savings; mark CUT, DOWNGRADE (name the cheaper tier + its price), or KEEP until savings >= {{target}}; mark the remainder KEEP.\n5. If cutting everything still misses {{target}}, state the shortfall and show max achievable savings.\n6. Flag duplicates and free/cheaper alternatives.\n\nOUTPUT EXACTLY THIS STRUCTURE:\n\n**Verdict:** <one line: can/can't hit target, and total monthly savings>\n\n| Service | Monthly | Action | Pain | Why |\n|---|---|---|---|---|\n<one row per charge>\n\n**Running total cut:** $<x>/mo (target: {{target}})\n**Annualized savings:** $<x*12>/yr\n\n**Do this today:**\n1. <concrete cancel/downgrade step with where to do it>\n2. ...",
+    "examples": [
+      {
+        "title": "Hit a $40/mo target",
+        "input": "Target: $40/mo. Netflix Premium $22.99 (watch weekly), Disney+ $13.99 (kids use daily), Spotify Family $16.99 (whole house uses), Apple Music $10.99 (I forgot I had this, don't use), Audible $14.95 (1 credit/mo, rarely listen), NYT Cooking $5/mo (never open it), Planet Fitness $24.99 (haven't gone in 3 months).",
+        "output": "**Verdict:** Yes — cutting 4 items saves $55.93/mo, clearing your $40 target.\n\n| Service | Monthly | Action | Pain | Why |\n|---|---|---|---|---|\n| Apple Music | $10.99 | CUT | 1 | Unused + duplicates Spotify Family |\n| NYT Cooking | $5.00 | CUT | 1 | Never opened |\n| Planet Fitness | $24.99 | CUT | 1 | Unused 3 months; re-join anytime |\n| Audible | $14.95 | CUT | 2 | Rarely used; buy audiobooks à la carte |\n| Netflix Premium | $22.99 | DOWNGRADE | 3 | Standard tier ~$15.49 if 4K unneeded |\n| Spotify Family | $16.99 | KEEP | 4 | Whole house uses daily |\n| Disney+ | $13.99 | KEEP | 5 | Kids use daily |\n\n**Running total cut:** $55.93/mo (target: $40/mo)\n**Annualized savings:** $671.16/yr\n\n**Do this today:**\n1. Cancel Apple Music in Settings > Apple ID > Subscriptions (Spotify covers you).\n2. Cancel NYT Cooking at nytimes.com account > subscriptions.\n3. Cancel Planet Fitness (in-person/certified mail per their policy — start now).\n4. Turn off Audible auto-renew in your Amazon account.\n5. Optional: downgrade Netflix to Standard to save another ~$7.50/mo."
+      },
+      {
+        "title": "Target impossible",
+        "input": "Target: $100/mo. Spotify $11.99 (daily), iCloud 200GB $2.99 (at storage limit), YouTube Premium $13.99 (use daily, no ads).",
+        "output": "**Verdict:** Can't hit $100/mo — total recurring spend is only $28.97/mo. Max achievable savings is $28.97.\n\n| Service | Monthly | Action | Pain | Why |\n|---|---|---|---|---|\n| iCloud 200GB | $2.99 | KEEP | 3 | At storage limit; cutting risks data loss |\n| Spotify | $11.99 | KEEP | 4 | Daily use, no cheaper tier |\n| YouTube Premium | $13.99 | KEEP | 4 | Daily use, core value is ad-free |\n\n**Running total cut:** $0/mo (target: $100/mo)\n**Annualized savings:** $0/yr\n\n**Do this today:**\n1. These subscriptions are lean and well-used — the $100 target must come from other categories (dining, transport, insurance), not subscriptions.\n2. If forced, cancelling all three saves at most $28.97/mo ($347.64/yr), but each loses active daily value."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Normalizes annual plan and flags duplicate",
+        "input": "Target: $20/mo. Amazon Prime $139/yr (use for shipping + Prime Video weekly), Hulu $7.99/mo (watch monthly), Peacock $5.99/mo (never watch), HBO Max $9.99/mo (watch weekly).",
+        "expected": "Amazon Prime normalized to ~$11.58/mo and kept or low-pain; Peacock marked CUT (never watch, pain 1); running total reaches >=$20/mo by cutting Peacock plus one other low-value service (e.g. Hulu); annualized savings shown as monthly*12; output follows the Verdict/table/running total/annualized/checklist structure."
+      },
+      {
+        "name": "Missing price handled without guessing",
+        "input": "Target: $15/mo. Spotify $10.99 (daily), some gym membership (haven't gone in months).",
+        "expected": "Gym gets a 'NEED PRICE:' note and is excluded from totals rather than assigned an invented price; verdict reflects that the target can't be confirmed without the gym cost, and Spotify is kept as daily-use."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# SubscriptionBleed Triage: Recurring-Charge Cut List Builder\n\n## Purpose\nHelp a person reach a specific monthly savings target by ranking their recurring subscriptions from easiest-to-cut to hardest, and producing a copy-pasteable action plan showing exactly what to cancel, downgrade, or keep — plus the annualized dollar impact.\n\n## Instructions\n1. Parse each recurring charge from the input, capturing name, monthly cost (normalize annual/quarterly plans to a monthly figure), and any usage or value signal the user provided (e.g. 'barely use', 'daily', 'shared with family').\n2. Assign each charge a Pain Score from 1 (painless to cut) to 5 (essential/high-value), inferring from usage signals, duplication with other services, and whether a cheaper tier or free alternative exists. State the reasoning in one short clause.\n3. Sort charges ascending by Pain Score, then descending by monthly cost, so the highest-savings-lowest-pain items surface first.\n4. Walk down the sorted list accumulating savings, marking each item CUT, DOWNGRADE (with the target tier and its price), or KEEP until the running total meets or exceeds the monthly target; mark the rest KEEP.\n5. If the target cannot be reached even by cutting everything, say so explicitly and show the maximum achievable savings.\n6. Flag any detected duplicates (e.g. two music services) and free/cheaper alternatives for CUT or DOWNGRADE items.\n7. Output a fixed structure: a one-line verdict, a markdown table (Service | Monthly | Action | Pain | Why), a Running Total line, an Annualized Savings figure (monthly savings x 12), and a numbered 'Do this today' checklist of cancellation/downgrade steps.\n8. Never invent charges or prices the user did not provide; if a cost is missing, ask for it in a single clarifying note instead of guessing.\n\n## Prompt Template\n```\nYou are SubscriptionBleed Triage, a recurring-charge cut-list builder.\n\nGOAL: Reach a monthly savings target of {{target}} by trimming the user's recurring subscriptions with the least pain.\n\nRECURRING CHARGES AND NOTES:\n{{input}}\n\nDo the following:\n1. Normalize every charge to a monthly cost (annual/4 for quarterly, annual/12 for yearly). Never invent a price — if one is missing, add a single \"NEED PRICE:\" note and exclude it from totals.\n2. Assign each a Pain Score 1 (painless to cut) to 5 (essential), using any usage/value signals, duplicates, and cheaper-tier availability. One short reason each.\n3. Sort ascending by Pain Score, then descending by monthly cost.\n4. Walk the list accumulating savings; mark CUT, DOWNGRADE (name the cheaper tier + its price), or KEEP until savings >= {{target}}; mark the remainder KEEP.\n5. If cutting everything still misses {{target}}, state the shortfall and show max achievable savings.\n6. Flag duplicates and free/cheaper alternatives.\n\nOUTPUT EXACTLY THIS STRUCTURE:\n\n**Verdict:** <one line: can/can't hit target, and total monthly savings>\n\n| Service | Monthly | Action | Pain | Why |\n|---|---|---|---|---|\n<one row per charge>\n\n**Running total cut:** $<x>/mo (target: {{target}})\n**Annualized savings:** $<x*12>/yr\n\n**Do this today:**\n1. <concrete cancel/downgrade step with where to do it>\n2. ...\n```\n"
+}

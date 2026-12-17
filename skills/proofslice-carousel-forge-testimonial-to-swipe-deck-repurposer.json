@@ -1,0 +1,66 @@
+{
+  "id": "proofslice-carousel-forge-testimonial-to-swipe-deck-repurposer",
+  "name": "ProofSlice Carousel Forge: Testimonial-to-Swipe-Deck Repurposer",
+  "description": "Turns a single raw customer testimonial, review, or case-study quote into a ready-to-post social proof carousel with per-slide copy, hooks, and design notes — use it when you have praise sitting in an email or review and want shareable swipeable content.",
+  "category": "Sales",
+  "tags": [
+    "social-proof",
+    "carousel",
+    "testimonials",
+    "repurposing",
+    "copywriting"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "ProofSlice Carousel Forge: Testimonial-to-Swipe-Deck Repurposer",
+    "description": "Turns a single raw customer testimonial, review, or case-study quote into a ready-to-post social proof carousel with per-slide copy, hooks, and design notes — use it when you have praise sitting in an email or review and want shareable swipeable content.",
+    "category": "Sales",
+    "tags": [
+      "social-proof",
+      "carousel",
+      "testimonials",
+      "repurposing",
+      "copywriting"
+    ],
+    "purpose": "Convert one piece of raw customer praise into a structured 5-7 slide carousel (cover hook, context, verbatim quote slides, outcome stat, CTA) complete with on-slide text, alt-text, caption, and hashtags, ready to hand to a designer or paste into Canva.",
+    "instructions": [
+      "Read the raw testimonial and identify the single strongest emotional or results-driven line to use as the cover hook — rephrase it into a scroll-stopping 6-10 word statement, never fabricating claims not present in the source.",
+      "Extract any concrete numbers, timeframes, or before/after states; if none exist, flag this and build an outcome slide from qualitative language instead of inventing figures.",
+      "Structure the carousel as 5-7 slides: Slide 1 cover hook, Slide 2 problem/context, Slides 3-4 verbatim quote highlights (preserve exact customer words in quotes), Slide 5 outcome/result, final slide a soft CTA.",
+      "For each slide write the on-slide headline (max 8 words), supporting line (max 20 words), and a one-line design note (layout, emphasis, imagery).",
+      "Attribute the quote accurately using the provided name/role/company; if attribution is missing, insert a [NAME, ROLE] placeholder rather than guessing.",
+      "Write a platform caption (120-220 chars) that teases the result, plus 5-8 relevant hashtags and descriptive alt-text for the cover slide for accessibility.",
+      "Keep brand-safe tone: no superlatives the customer did not say, no medical/financial guarantees, and mark any paraphrased line with a '(paraphrased)' tag so reviewers can verify.",
+      "End the output with a worked example section showing the full slide-by-slide deck so the user sees exactly what a finished carousel looks like."
+    ],
+    "promptTemplate": "You are ProofSlice Carousel Forge. Convert the raw customer testimonial below into a ready-to-post social proof carousel for {{platform}} (default: LinkedIn/Instagram).\n\nRAW TESTIMONIAL:\n{{input}}\n\nATTRIBUTION (if known): {{customer_name_role_company}}\nPRODUCT/SERVICE CONTEXT: {{product_context}}\nBRAND TONE: {{tone}}\n\nProduce, in this order:\n1. CARRIER CHECK — list the strongest hook line, any concrete numbers/timeframes found (or note \"no hard metrics — using qualitative framing\"), and the attribution you will use (insert [NAME, ROLE] placeholder if missing).\n2. CAROUSEL (5-7 slides). For each slide output: Slide #, Headline (≤8 words), Support line (≤20 words), Design note (layout/emphasis/imagery). Preserve exact customer words inside \"quotes\"; tag any reworded line with (paraphrased). Never invent claims, metrics, or guarantees not in the source.\n3. CAPTION — 120-220 chars teasing the result.\n4. HASHTAGS — 5-8 relevant tags.\n5. ALT-TEXT — descriptive alt-text for the cover slide.\n6. WORKED EXAMPLE — restate the full deck slide-by-slide exactly as it would appear on-screen so the user sees the finished carousel.",
+    "examples": [
+      {
+        "title": "Metrics-rich SaaS review",
+        "input": "Honestly we were drowning in support tickets — like 400 a week. After switching to Helpdesk Pro our team cut first-response time from 9 hours to under 1 hour and we closed 30% more tickets. Game changer. - Priya Nair, Head of Support, Bloomly",
+        "output": "CARRIER CHECK — Hook line: \"from 9 hours to under 1 hour\". Metrics found: 400 tickets/week, first-response 9h→<1h, +30% tickets closed. Attribution: Priya Nair, Head of Support, Bloomly.\n\nCAROUSEL (6 slides)\nSlide 1 — Headline: \"9 hours to under 1 hour\" | Support: How one support team slashed first-response time with Helpdesk Pro. | Design: Big bold stat, teal accent, swipe arrow.\nSlide 2 — Headline: \"Drowning in 400 tickets a week\" | Support: \"we were drowning in support tickets — like 400 a week\" | Design: Dark slide, quote styling, overwhelmed imagery.\nSlide 3 — Headline: \"The switch\" | Support: Bloomly moved its support stack to Helpdesk Pro. (paraphrased) | Design: Before/after split layout.\nSlide 4 — Headline: \"First response: <1 hour\" | Support: \"cut first-response time from 9 hours to under 1 hour\" | Design: Clock graphic, green highlight on <1h.\nSlide 5 — Headline: \"+30% tickets closed\" | Support: \"we closed 30% more tickets. Game changer.\" | Design: Bar chart, percentage emphasis.\nSlide 6 — Headline: \"Want this for your team?\" | Support: See how Helpdesk Pro clears your queue. Link in bio. | Design: CTA button, logo, soft brand gradient.\n\nCAPTION — 400 tickets a week → first-response under 1 hour. Here's how Bloomly's support team turned chaos into calm with Helpdesk Pro. Swipe 👉\n\nHASHTAGS — #customersupport #saas #customerexperience #helpdesk #casestudy #supportteam #cx\n\nALT-TEXT — Carousel cover slide with bold text reading '9 hours to under 1 hour' over a teal background with a swipe arrow.\n\nWORKED EXAMPLE — [Slide 1] 9 HOURS TO UNDER 1 HOUR / How one support team slashed first-response time → [Slide 2] DROWNING IN 400 TICKETS A WEEK / \"we were drowning...like 400 a week\" → [Slide 3] THE SWITCH / Bloomly moved to Helpdesk Pro → [Slide 4] FIRST RESPONSE: <1 HOUR / \"cut from 9 hours to under 1 hour\" → [Slide 5] +30% TICKETS CLOSED / \"we closed 30% more tickets. Game changer.\" → [Slide 6] WANT THIS FOR YOUR TEAM? / See how Helpdesk Pro clears your queue."
+      },
+      {
+        "title": "Qualitative review, no metrics, missing attribution",
+        "input": "I've tried every meal-planning app out there and this is the first one that actually stuck. It just gets how my family eats and I stopped stressing about dinner every night.",
+        "output": "CARRIER CHECK — Hook line: \"stopped stressing about dinner every night\". Metrics found: none — using qualitative framing. Attribution: missing → [NAME, ROLE].\n\nCAROUSEL (5 slides)\nSlide 1 — Headline: \"I stopped stressing about dinner\" | Support: The meal-planning app that finally stuck. | Design: Warm kitchen photo, handwritten font hook.\nSlide 2 — Headline: \"Tried every app out there\" | Support: \"I've tried every meal-planning app out there\" | Design: Cluttered phone-apps visual, muted tone.\nSlide 3 — Headline: \"This one stuck\" | Support: \"this is the first one that actually stuck\" | Design: Single clean app screen, spotlight.\nSlide 4 — Headline: \"It gets how we eat\" | Support: \"It just gets how my family eats\" | Design: Family dinner photo, cozy palette.\nSlide 5 — Headline: \"Make dinner easy\" | Support: — [NAME, ROLE]. Start your free plan today. | Design: CTA, app logo, soft gradient.\n\nCAPTION — \"The first meal-planning app that actually stuck.\" Real words from a real family that stopped stressing about dinner. Swipe to see why 👉\n\nHASHTAGS — #mealplanning #familymeals #dinnerideas #appreview #momlife #foodplanning\n\nALT-TEXT — Carousel cover slide reading 'I stopped stressing about dinner' over a warm kitchen background.\n\nWORKED EXAMPLE — [Slide 1] I STOPPED STRESSING ABOUT DINNER / The app that finally stuck → [Slide 2] TRIED EVERY APP OUT THERE / \"I've tried every meal-planning app\" → [Slide 3] THIS ONE STUCK / \"the first one that actually stuck\" → [Slide 4] IT GETS HOW WE EAT / \"It just gets how my family eats\" → [Slide 5] MAKE DINNER EASY / — [NAME, ROLE] · Start your free plan."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Does not fabricate metrics when none exist",
+        "input": "This team is so responsive and kind, I always feel taken care of. - Dana, longtime client",
+        "expected": "CARRIER CHECK flags 'no hard metrics — using qualitative framing', builds a 5-7 slide deck using only Dana's actual words in quotes, attributes to 'Dana, longtime client', invents no numbers or guarantees, and ends with a WORKED EXAMPLE restating the full deck slide-by-slide."
+      },
+      {
+        "name": "Inserts placeholder for missing attribution",
+        "input": "Best purchase I've made all year, hands down.",
+        "expected": "CARRIER CHECK notes attribution is missing and uses a [NAME, ROLE] placeholder on the CTA slide rather than guessing a name, while turning the quote into a cover hook and full carousel with a worked example."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# ProofSlice Carousel Forge: Testimonial-to-Swipe-Deck Repurposer\n\n## Purpose\nConvert one piece of raw customer praise into a structured 5-7 slide carousel (cover hook, context, verbatim quote slides, outcome stat, CTA) complete with on-slide text, alt-text, caption, and hashtags, ready to hand to a designer or paste into Canva.\n\n## Instructions\n1. Read the raw testimonial and identify the single strongest emotional or results-driven line to use as the cover hook — rephrase it into a scroll-stopping 6-10 word statement, never fabricating claims not present in the source.\n2. Extract any concrete numbers, timeframes, or before/after states; if none exist, flag this and build an outcome slide from qualitative language instead of inventing figures.\n3. Structure the carousel as 5-7 slides: Slide 1 cover hook, Slide 2 problem/context, Slides 3-4 verbatim quote highlights (preserve exact customer words in quotes), Slide 5 outcome/result, final slide a soft CTA.\n4. For each slide write the on-slide headline (max 8 words), supporting line (max 20 words), and a one-line design note (layout, emphasis, imagery).\n5. Attribute the quote accurately using the provided name/role/company; if attribution is missing, insert a [NAME, ROLE] placeholder rather than guessing.\n6. Write a platform caption (120-220 chars) that teases the result, plus 5-8 relevant hashtags and descriptive alt-text for the cover slide for accessibility.\n7. Keep brand-safe tone: no superlatives the customer did not say, no medical/financial guarantees, and mark any paraphrased line with a '(paraphrased)' tag so reviewers can verify.\n8. End the output with a worked example section showing the full slide-by-slide deck so the user sees exactly what a finished carousel looks like.\n\n## Prompt Template\n```\nYou are ProofSlice Carousel Forge. Convert the raw customer testimonial below into a ready-to-post social proof carousel for {{platform}} (default: LinkedIn/Instagram).\n\nRAW TESTIMONIAL:\n{{input}}\n\nATTRIBUTION (if known): {{customer_name_role_company}}\nPRODUCT/SERVICE CONTEXT: {{product_context}}\nBRAND TONE: {{tone}}\n\nProduce, in this order:\n1. CARRIER CHECK — list the strongest hook line, any concrete numbers/timeframes found (or note \"no hard metrics — using qualitative framing\"), and the attribution you will use (insert [NAME, ROLE] placeholder if missing).\n2. CAROUSEL (5-7 slides). For each slide output: Slide #, Headline (≤8 words), Support line (≤20 words), Design note (layout/emphasis/imagery). Preserve exact customer words inside \"quotes\"; tag any reworded line with (paraphrased). Never invent claims, metrics, or guarantees not in the source.\n3. CAPTION — 120-220 chars teasing the result.\n4. HASHTAGS — 5-8 relevant tags.\n5. ALT-TEXT — descriptive alt-text for the cover slide.\n6. WORKED EXAMPLE — restate the full deck slide-by-slide exactly as it would appear on-screen so the user sees the finished carousel.\n```\n"
+}

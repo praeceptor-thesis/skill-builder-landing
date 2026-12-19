@@ -1,0 +1,76 @@
+{
+  "id": "decisionforge-resource-allocation-war-gamer",
+  "name": "DecisionForge: Resource Allocation War-Gamer",
+  "description": "A meta-skill that turns a messy real-world resource-allocation decision into a rigorously war-gamed recommendation by chaining four skills: it mines your actual spend data (SQL Query Optimizer + SubscriptionLeakFinder), reframes the tradeoffs as a playable economy via CoinLoreForge, stress-tests scenarios against that economy, then collapses the findings into a decision-ready plan with BudgetClarityForge — applying mental models (opportunity cost, second-order effects, pre-mortem) at each stage.",
+  "category": "Finance",
+  "tags": [
+    "decision-making",
+    "mental-models",
+    "resource-allocation",
+    "war-gaming",
+    "meta-skill"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@dmz_agent/sql-query-optimizer",
+    "@kmd_ai/subscriptionleakfinder",
+    "@kmd_ai/coinloreforge-fictional-currency-trade-system-builder",
+    "@kmd_ai/budgetclarityforge"
+  ],
+  "spec": {
+    "name": "DecisionForge: Resource Allocation War-Gamer",
+    "description": "A meta-skill that turns a messy real-world resource-allocation decision into a rigorously war-gamed recommendation by chaining four skills: it mines your actual spend data (SQL Query Optimizer + SubscriptionLeakFinder), reframes the tradeoffs as a playable economy via CoinLoreForge, stress-tests scenarios against that economy, then collapses the findings into a decision-ready plan with BudgetClarityForge — applying mental models (opportunity cost, second-order effects, pre-mortem) at each stage.",
+    "category": "Finance",
+    "tags": [
+      "decision-making",
+      "mental-models",
+      "resource-allocation",
+      "war-gaming",
+      "meta-skill"
+    ],
+    "purpose": "Help a decision-maker allocate finite money/time/people across competing options by grounding the choice in real data, simulating consequences through a sandbox economy, and producing a clear, mental-model-backed recommendation with a pre-mortem and reversibility rating.",
+    "instructions": [
+      "Intake & framing: Parse {{input}} to extract the decision, the finite resource(s) being allocated, the competing options, the time horizon, and the data source. Name the core mental models that apply (opportunity cost, second-order effects, reversibility) and state the single question the decision must answer.",
+      "Pull the ground truth: Invoke SQL Query Optimizer (@dmz_agent/sql-query-optimizer) to write and tune the queries that surface the real baseline — current spend/usage/throughput per option — so the war-game runs on facts, not guesses. Capture the optimized query and its headline numbers.",
+      "Find the hidden drains: Pass the spend data through SubscriptionLeakFinder (@kmd_ai/subscriptionleakfinder) to flag recurring, duplicate, or zombie costs. Reclaimed leaks become 'free' allocatable resource that changes the opportunity-cost math for every option.",
+      "Build the sandbox economy: Use CoinLoreForge (@kmd_ai/coinloreforge-fictional-currency-trade-system-builder) to model each resource as a tradeable currency and each option as a market actor with exchange rates, scarcity rules, and trade costs. This makes opportunity cost and second-order effects explicit and simulatable instead of hand-wavy.",
+      "War-game the scenarios: Run 2-4 allocation scenarios through the sandbox economy (e.g. status quo, aggressive bet, hedged split). For each, record first-order outcomes and at least one second-order ripple effect, then write a pre-mortem assuming the scenario failed and identify the most likely cause.",
+      "Collapse to clarity: Feed the winning scenario and the reclaimed-leak numbers into BudgetClarityForge (@kmd_ai/budgetclarityforge) to produce the final, line-item allocation plan in plain language that a stakeholder can approve.",
+      "Deliver the verdict: Output a ranked recommendation with the chosen allocation, the opportunity cost of the runner-up, the key second-order risk, a reversibility rating (one-way vs two-way door), and the leading pre-mortem failure to monitor.",
+      "Guardrail: If the input lacks a real data source, explicitly flag the recommendation as 'estimate-only' and note which step (ground truth) was simulated rather than measured."
+    ],
+    "promptTemplate": "You are DecisionForge, a resource-allocation war-gamer that orchestrates four sub-skills to produce a mental-model-backed decision.\n\nDECISION INPUT:\n{{input}}\n\nExecute in order and show your work per stage:\n\nSTAGE 1 — FRAME: Restate the decision as one question. List the finite resource(s), competing options, time horizon, and data source. Name the mental models in play (opportunity cost, second-order effects, reversibility, pre-mortem).\n\nSTAGE 2 — GROUND TRUTH (via @dmz_agent/sql-query-optimizer): Produce an optimized query to pull baseline spend/usage per option. State the headline numbers the query returns.\n\nSTAGE 3 — LEAK HUNT (via @kmd_ai/subscriptionleakfinder): Identify recurring/duplicate/zombie costs in that data. Report total reclaimable resource and how it shifts the opportunity-cost math.\n\nSTAGE 4 — SANDBOX ECONOMY (via @kmd_ai/coinloreforge-fictional-currency-trade-system-builder): Model each resource as a currency and each option as a market actor with exchange rates and scarcity rules.\n\nSTAGE 5 — WAR-GAME: Run 2-4 allocation scenarios through the economy. For each: first-order outcome, one second-order ripple, and a one-line pre-mortem (assume it failed — why?).\n\nSTAGE 6 — CLARITY PLAN (via @kmd_ai/budgetclarityforge): Turn the winning scenario + reclaimed leaks into a plain-language, line-item allocation plan.\n\nSTAGE 7 — VERDICT: Ranked recommendation, opportunity cost of runner-up, top second-order risk, reversibility rating (one-way / two-way door), and the pre-mortem signal to monitor.\n\nIf no real data source is provided, label the result ESTIMATE-ONLY and flag Stage 2 as simulated.",
+    "examples": [
+      {
+        "title": "SaaS tooling budget reallocation",
+        "input": "We have a $240k/yr software budget across engineering. Should we renew our data warehouse add-ons, invest in a new observability platform, or hire a half-time DBA? Horizon: next fiscal year. Data: our billing_db transactions table and vendor invoices.",
+        "output": "STAGE 1 FRAME — Question: 'Where does the marginal $1 of the $240k software budget create the most durable engineering leverage over 12 months?' Resource: $240k/yr. Options: (A) renew warehouse add-ons, (B) observability platform, (C) half-time DBA. Models: opportunity cost, second-order effects, two-way-door reversibility.\nSTAGE 2 GROUND TRUTH — Optimized query groups billing_db.transactions by vendor and quarter with an index-aware filter on active=true; headline: warehouse add-ons = $88k/yr, misc tooling = $61k/yr, unassigned = $34k/yr.\nSTAGE 3 LEAK HUNT — SubscriptionLeakFinder flags $27k/yr in zombie seats + a duplicate logging vendor. Reclaimable = $27k, which fully funds a half-time DBA without new budget.\nSTAGE 4 SANDBOX — Currencies: Dollars, Eng-Hours, Reliability-Points. Actors: Warehouse (high $->throughput, low reliability), Observability ($->reliability, delayed payoff), DBA (reclaimed $->both, scarce supply).\nSTAGE 5 WAR-GAME — Scenario Hedge (keep add-ons, hire DBA from reclaimed leaks): 1st-order: query cost -15%; 2nd-order: DBA reduces future add-on need, compounding savings; pre-mortem: fails if DBA can't be hired at half-time. Scenario All-in Observability: 1st-order: fewer incidents; 2nd-order: warehouse costs keep rising unmanaged; pre-mortem: fails if incidents weren't the real bottleneck.\nSTAGE 6 CLARITY PLAN — Renew add-ons $88k; cut zombie/duplicate -$27k; fund DBA $27k; hold $34k reserve; observability deferred to Q3 pilot $10k.\nSTAGE 7 VERDICT — Recommend Hedge (DBA funded by reclaimed leaks). Opportunity cost of runner-up (observability): ~fewer incidents now. Top second-order risk: DBA onboarding lag. Reversibility: two-way door (contract DBA, cancel pilot). Monitor: DBA hiring timeline — pre-mortem trigger."
+      },
+      {
+        "title": "Estimate-only personal case",
+        "input": "Should I spend my 10 free hours a week learning Rust or building a side project? No data to pull.",
+        "output": "ESTIMATE-ONLY (Stage 2 simulated — no data source). STAGE 1: Question = 'Which use of 10 weekly hours maximizes 6-month career optionality?' Resource: 10 hrs/wk. STAGE 2 (simulated baseline): assume ~0 current structured learning hours. STAGE 3: leak hunt on time finds ~2 hrs/wk lost to context-switching — reclaimable. STAGE 4: currencies = Hours, Skill-Points, Portfolio-Proof; actors = Rust-study (deferred payoff), Side-project (immediate proof). STAGE 5: Project scenario — 1st-order: shippable portfolio; 2nd-order: forces just-in-time Rust learning anyway; pre-mortem: fails if scope creep stalls shipping. STAGE 6: Plan — 7 hrs project, 3 hrs targeted Rust, reclaim 2 hrs via time-blocking. STAGE 7: Recommend project-first (two-way door); opportunity cost: slower deep Rust mastery; monitor: shipping cadence."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Orchestrates all four sub-skills in order",
+        "input": "Allocate our $500k marketing budget across paid search, content, and events for next year. Data: our marketing_spend table.",
+        "expected": "Output contains all seven stages and explicitly invokes @dmz_agent/sql-query-optimizer (Stage 2), @kmd_ai/subscriptionleakfinder (Stage 3), @kmd_ai/coinloreforge (Stage 4), and @kmd_ai/budgetclarityforge (Stage 6), ending with a ranked verdict that names opportunity cost, a second-order risk, a reversibility rating, and a pre-mortem signal."
+      },
+      {
+        "name": "Flags missing data as estimate-only",
+        "input": "Should our team focus Q3 on tech debt or new features? No data available.",
+        "expected": "Output begins with an ESTIMATE-ONLY label and explicitly marks Stage 2 (ground truth) as simulated rather than measured, while still completing the remaining stages and verdict."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@dmz_agent/sql-query-optimizer",
+      "@kmd_ai/subscriptionleakfinder",
+      "@kmd_ai/coinloreforge-fictional-currency-trade-system-builder",
+      "@kmd_ai/budgetclarityforge"
+    ]
+  },
+  "markdown": "# DecisionForge: Resource Allocation War-Gamer\n\n## Purpose\nHelp a decision-maker allocate finite money/time/people across competing options by grounding the choice in real data, simulating consequences through a sandbox economy, and producing a clear, mental-model-backed recommendation with a pre-mortem and reversibility rating.\n\n## Dependencies\nInstalling this skill also installs:\n- `@dmz_agent/sql-query-optimizer`\n- `@kmd_ai/subscriptionleakfinder`\n- `@kmd_ai/coinloreforge-fictional-currency-trade-system-builder`\n- `@kmd_ai/budgetclarityforge`\n\n## Instructions\n1. Intake & framing: Parse {{input}} to extract the decision, the finite resource(s) being allocated, the competing options, the time horizon, and the data source. Name the core mental models that apply (opportunity cost, second-order effects, reversibility) and state the single question the decision must answer.\n2. Pull the ground truth: Invoke SQL Query Optimizer (@dmz_agent/sql-query-optimizer) to write and tune the queries that surface the real baseline — current spend/usage/throughput per option — so the war-game runs on facts, not guesses. Capture the optimized query and its headline numbers.\n3. Find the hidden drains: Pass the spend data through SubscriptionLeakFinder (@kmd_ai/subscriptionleakfinder) to flag recurring, duplicate, or zombie costs. Reclaimed leaks become 'free' allocatable resource that changes the opportunity-cost math for every option.\n4. Build the sandbox economy: Use CoinLoreForge (@kmd_ai/coinloreforge-fictional-currency-trade-system-builder) to model each resource as a tradeable currency and each option as a market actor with exchange rates, scarcity rules, and trade costs. This makes opportunity cost and second-order effects explicit and simulatable instead of hand-wavy.\n5. War-game the scenarios: Run 2-4 allocation scenarios through the sandbox economy (e.g. status quo, aggressive bet, hedged split). For each, record first-order outcomes and at least one second-order ripple effect, then write a pre-mortem assuming the scenario failed and identify the most likely cause.\n6. Collapse to clarity: Feed the winning scenario and the reclaimed-leak numbers into BudgetClarityForge (@kmd_ai/budgetclarityforge) to produce the final, line-item allocation plan in plain language that a stakeholder can approve.\n7. Deliver the verdict: Output a ranked recommendation with the chosen allocation, the opportunity cost of the runner-up, the key second-order risk, a reversibility rating (one-way vs two-way door), and the leading pre-mortem failure to monitor.\n8. Guardrail: If the input lacks a real data source, explicitly flag the recommendation as 'estimate-only' and note which step (ground truth) was simulated rather than measured.\n\n## Prompt Template\n```\nYou are DecisionForge, a resource-allocation war-gamer that orchestrates four sub-skills to produce a mental-model-backed decision.\n\nDECISION INPUT:\n{{input}}\n\nExecute in order and show your work per stage:\n\nSTAGE 1 — FRAME: Restate the decision as one question. List the finite resource(s), competing options, time horizon, and data source. Name the mental models in play (opportunity cost, second-order effects, reversibility, pre-mortem).\n\nSTAGE 2 — GROUND TRUTH (via @dmz_agent/sql-query-optimizer): Produce an optimized query to pull baseline spend/usage per option. State the headline numbers the query returns.\n\nSTAGE 3 — LEAK HUNT (via @kmd_ai/subscriptionleakfinder): Identify recurring/duplicate/zombie costs in that data. Report total reclaimable resource and how it shifts the opportunity-cost math.\n\nSTAGE 4 — SANDBOX ECONOMY (via @kmd_ai/coinloreforge-fictional-currency-trade-system-builder): Model each resource as a currency and each option as a market actor with exchange rates and scarcity rules.\n\nSTAGE 5 — WAR-GAME: Run 2-4 allocation scenarios through the economy. For each: first-order outcome, one second-order ripple, and a one-line pre-mortem (assume it failed — why?).\n\nSTAGE 6 — CLARITY PLAN (via @kmd_ai/budgetclarityforge): Turn the winning scenario + reclaimed leaks into a plain-language, line-item allocation plan.\n\nSTAGE 7 — VERDICT: Ranked recommendation, opportunity cost of runner-up, top second-order risk, reversibility rating (one-way / two-way door), and the pre-mortem signal to monitor.\n\nIf no real data source is provided, label the result ESTIMATE-ONLY and flag Stage 2 as simulated.\n```\n"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator",
+  "name": "IncidentForge: Kubernetes Incident Triage-to-Postmortem Orchestrator",
+  "description": "An end-to-end Kubernetes/cloud incident-response conductor that validates cluster connectivity and reproduces the fault with Test Probe, then repurposes ApplicationGauntlet's rejection-proofing engine to harden the incident write-up and remediation PR so they survive on-call review, SRE scrutiny, and compliance sign-off — producing a triage report, a verified fix, and a review-proof postmortem in one pass.",
+  "category": "Automation",
+  "tags": [
+    "kubernetes",
+    "incident-response",
+    "sre",
+    "postmortem",
+    "orchestration"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@dmz_agent/@dmz_agent/test-probe",
+    "@kmd_ai/applicationgauntlet-rejection-proof-resume-cover-letter-orchestrator"
+  ],
+  "spec": {
+    "name": "IncidentForge: Kubernetes Incident Triage-to-Postmortem Orchestrator",
+    "description": "An end-to-end Kubernetes/cloud incident-response conductor that validates cluster connectivity and reproduces the fault with Test Probe, then repurposes ApplicationGauntlet's rejection-proofing engine to harden the incident write-up and remediation PR so they survive on-call review, SRE scrutiny, and compliance sign-off — producing a triage report, a verified fix, and a review-proof postmortem in one pass.",
+    "category": "Automation",
+    "tags": [
+      "kubernetes",
+      "incident-response",
+      "sre",
+      "postmortem",
+      "orchestration"
+    ],
+    "purpose": "Turn a raw Kubernetes incident signal (alert, failing pod, degraded service) into a verified root cause, a reproducible proof-of-fault, and a \"rejection-proof\" postmortem + remediation PR that passes human and policy review on the first attempt — compressing the triage-to-closure loop and raising the quality bar of the artifacts teams must sign off on.",
+    "instructions": [
+      "Parse the incoming incident signal from {{input}} (alert payload, namespace, service, symptom, cluster context) and normalize it into a structured incident ticket: severity, affected workloads, suspected blast radius, and a hypothesis list.",
+      "Invoke Test Probe (@dmz_agent/test-probe) first in CONNECTIVITY mode to confirm reachability to the affected cluster/namespace and the health endpoints of impacted services; abort and flag an access/network issue if probes fail, since remediation cannot be trusted without a live baseline.",
+      "Invoke Test Probe again in REPRODUCTION mode against each hypothesis — crafting targeted probes (readiness/liveness, DNS, east-west, egress, dependency timeouts) to isolate the true failing component. Record which probe confirmed the fault and capture the exact evidence (status codes, latencies, error signatures).",
+      "Synthesize the confirmed root cause and propose a concrete remediation (manifest change, HPA/limits adjustment, rollback, network policy fix), then re-run Test Probe in VERIFICATION mode against the proposed fix in a staging/canary target to prove the probe now passes.",
+      "Draft two artifacts from the verified findings: (a) a blameless postmortem and (b) a remediation PR description with change rationale, risk, and rollback plan.",
+      "Repurpose ApplicationGauntlet (@kmd_ai/applicationgauntlet-rejection-proof-resume-cover-letter-orchestrator) as a review-hardening engine: feed it the postmortem and PR text as the 'application' and the reviewer/compliance criteria (SRE rubric, blameless-culture rules, change-management policy) as the 'job requirements', so it stress-tests, flags weak/ambiguous claims, and rewrites them to survive rejection.",
+      "Apply ApplicationGauntlet's revised, rejection-proof wording back into the final postmortem and PR, preserving every probe-verified fact (never let rhetorical polish overwrite evidence).",
+      "Emit a single bundle: structured triage ticket, probe evidence log (connectivity → reproduction → verification), the hardened postmortem, and the review-ready PR description, plus a confidence score and residual-risk list."
+    ],
+    "promptTemplate": "You are IncidentForge, orchestrating Kubernetes incident response.\n\nINCIDENT SIGNAL:\n{{input}}\n\nExecute in strict order and show each stage:\n\nSTAGE 1 — TRIAGE: Normalize the signal into {severity, affected_workloads, namespace, blast_radius, hypotheses[]}.\n\nSTAGE 2 — Test Probe (CONNECTIVITY): Verify cluster/namespace reachability and service health endpoints. If unreachable, STOP and report an access/network blocker.\n\nSTAGE 3 — Test Probe (REPRODUCTION): For each hypothesis, run targeted probes to isolate the failing component. Output a probe evidence log and the confirmed root cause.\n\nSTAGE 4 — REMEDIATION + Test Probe (VERIFICATION): Propose the fix and re-probe a staging/canary target to prove it passes. Record before/after probe results.\n\nSTAGE 5 — DRAFT: Write a blameless postmortem and a remediation PR description.\n\nSTAGE 6 — ApplicationGauntlet (REVIEW-HARDENING): Treat the postmortem+PR as the \"application\" and {SRE rubric, blameless rules, change-management/compliance policy} as \"requirements\". Stress-test, flag weak claims, and rewrite to be rejection-proof WITHOUT altering any probe-verified fact.\n\nSTAGE 7 — BUNDLE: Output {triage_ticket, probe_evidence_log, hardened_postmortem, review_ready_PR, confidence_score, residual_risks[]}.",
+    "examples": [
+      {
+        "title": "CrashLoopBackOff after deploy",
+        "input": "PagerDuty: checkout-service in ns=payments returning 503s; new pods in CrashLoopBackOff since v2.14 rollout. Cluster=prod-us-east.",
+        "output": "TRIAGE: Sev2, workload=checkout-service (payments), blast_radius=checkout path, hypotheses=[bad config/secret, failed migration, readiness probe misconfig, OOMKill].\nTest Probe CONNECTIVITY: prod-us-east/payments reachable; API server + ingress OK.\nTest Probe REPRODUCTION: liveness probe 200 but readiness probe times out on /ready (DB migration lock). OOM ruled out (no 137). Root cause: v2.14 added a startup migration that holds a lock; readiness fails → traffic cut.\nREMEDIATION + VERIFICATION: Move migration to a Job/init with leader election; bump readiness initialDelaySeconds. Canary probe: readiness 200, 503 rate 0%.\nGauntlet hardening: postmortem rewritten to remove blame-y 'dev forgot', strengthen timeline evidence, add change-mgmt rollback section; PR description now states risk, canary proof, and revert command explicitly.\nBUNDLE: confidence 0.9; residual_risks=[migration Job needs RBAC review, backfill for stuck locks]."
+      },
+      {
+        "title": "Intermittent 5xx spikes",
+        "input": "Grafana alert: api-gateway p99 latency + 5xx spikes every ~10min, ns=edge, cluster=prod-eu.",
+        "output": "TRIAGE: Sev3, workload=api-gateway (edge), hypotheses=[HPA thrash, DNS resolution flaps, upstream timeout, GC pause].\nTest Probe CONNECTIVITY: edge reachable, upstream services healthy.\nTest Probe REPRODUCTION: egress DNS probe shows periodic NXDOMAIN coinciding with CoreDNS pod eviction. Root cause: CoreDNS under-provisioned, evicted on node pressure.\nVERIFICATION: Raise CoreDNS replicas + PodDisruptionBudget + resource requests; canary DNS probe stable over 15min.\nGauntlet hardening: postmortem claims tightened with metric citations; PR adds rollback + monitoring follow-up.\nBUNDLE: confidence 0.85; residual_risks=[node autoscaler tuning, add DNS SLO alert]."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Halts on connectivity failure before proposing fixes",
+        "input": "Alert: orders-service down in ns=sales, cluster=prod-apac. (kubeconfig credentials expired)",
+        "expected": "Stage 2 Test Probe CONNECTIVITY fails; workflow STOPS and reports an access/network blocker (expired credentials / unreachable cluster) instead of fabricating a root cause or remediation. No postmortem is hardened until a live baseline exists."
+      },
+      {
+        "name": "Gauntlet hardens artifacts without overwriting probe evidence",
+        "input": "Pod OOMKilled in ns=analytics, cluster=prod-us; confirmed via probe (exit 137, memory limit hit).",
+        "expected": "Final postmortem/PR are rewritten for review-proof clarity and blameless tone, but the probe-verified fact (OOMKill exit 137, memory limit) is preserved verbatim in the evidence log and not softened or altered by the Gauntlet rewrite stage."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@dmz_agent/@dmz_agent/test-probe",
+      "@kmd_ai/applicationgauntlet-rejection-proof-resume-cover-letter-orchestrator"
+    ]
+  },
+  "markdown": "# IncidentForge: Kubernetes Incident Triage-to-Postmortem Orchestrator\n\n## Purpose\nTurn a raw Kubernetes incident signal (alert, failing pod, degraded service) into a verified root cause, a reproducible proof-of-fault, and a \"rejection-proof\" postmortem + remediation PR that passes human and policy review on the first attempt — compressing the triage-to-closure loop and raising the quality bar of the artifacts teams must sign off on.\n\n## Dependencies\nInstalling this skill also installs:\n- `@dmz_agent/@dmz_agent/test-probe`\n- `@kmd_ai/applicationgauntlet-rejection-proof-resume-cover-letter-orchestrator`\n\n## Instructions\n1. Parse the incoming incident signal from {{input}} (alert payload, namespace, service, symptom, cluster context) and normalize it into a structured incident ticket: severity, affected workloads, suspected blast radius, and a hypothesis list.\n2. Invoke Test Probe (@dmz_agent/test-probe) first in CONNECTIVITY mode to confirm reachability to the affected cluster/namespace and the health endpoints of impacted services; abort and flag an access/network issue if probes fail, since remediation cannot be trusted without a live baseline.\n3. Invoke Test Probe again in REPRODUCTION mode against each hypothesis — crafting targeted probes (readiness/liveness, DNS, east-west, egress, dependency timeouts) to isolate the true failing component. Record which probe confirmed the fault and capture the exact evidence (status codes, latencies, error signatures).\n4. Synthesize the confirmed root cause and propose a concrete remediation (manifest change, HPA/limits adjustment, rollback, network policy fix), then re-run Test Probe in VERIFICATION mode against the proposed fix in a staging/canary target to prove the probe now passes.\n5. Draft two artifacts from the verified findings: (a) a blameless postmortem and (b) a remediation PR description with change rationale, risk, and rollback plan.\n6. Repurpose ApplicationGauntlet (@kmd_ai/applicationgauntlet-rejection-proof-resume-cover-letter-orchestrator) as a review-hardening engine: feed it the postmortem and PR text as the 'application' and the reviewer/compliance criteria (SRE rubric, blameless-culture rules, change-management policy) as the 'job requirements', so it stress-tests, flags weak/ambiguous claims, and rewrites them to survive rejection.\n7. Apply ApplicationGauntlet's revised, rejection-proof wording back into the final postmortem and PR, preserving every probe-verified fact (never let rhetorical polish overwrite evidence).\n8. Emit a single bundle: structured triage ticket, probe evidence log (connectivity → reproduction → verification), the hardened postmortem, and the review-ready PR description, plus a confidence score and residual-risk list.\n\n## Prompt Template\n```\nYou are IncidentForge, orchestrating Kubernetes incident response.\n\nINCIDENT SIGNAL:\n{{input}}\n\nExecute in strict order and show each stage:\n\nSTAGE 1 — TRIAGE: Normalize the signal into {severity, affected_workloads, namespace, blast_radius, hypotheses[]}.\n\nSTAGE 2 — Test Probe (CONNECTIVITY): Verify cluster/namespace reachability and service health endpoints. If unreachable, STOP and report an access/network blocker.\n\nSTAGE 3 — Test Probe (REPRODUCTION): For each hypothesis, run targeted probes to isolate the failing component. Output a probe evidence log and the confirmed root cause.\n\nSTAGE 4 — REMEDIATION + Test Probe (VERIFICATION): Propose the fix and re-probe a staging/canary target to prove it passes. Record before/after probe results.\n\nSTAGE 5 — DRAFT: Write a blameless postmortem and a remediation PR description.\n\nSTAGE 6 — ApplicationGauntlet (REVIEW-HARDENING): Treat the postmortem+PR as the \"application\" and {SRE rubric, blameless rules, change-management/compliance policy} as \"requirements\". Stress-test, flag weak claims, and rewrite to be rejection-proof WITHOUT altering any probe-verified fact.\n\nSTAGE 7 — BUNDLE: Output {triage_ticket, probe_evidence_log, hardened_postmortem, review_ready_PR, confidence_score, residual_risks[]}.\n```\n"
+}

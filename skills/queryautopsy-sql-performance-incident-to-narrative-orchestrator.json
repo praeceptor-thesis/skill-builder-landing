@@ -1,0 +1,76 @@
+{
+  "id": "queryautopsy-sql-performance-incident-to-narrative-orchestrator",
+  "name": "QueryAutopsy: SQL Performance Incident-to-Narrative Orchestrator",
+  "description": "A meta-skill that turns a messy SQL performance incident (slow query, bad dashboard, mysterious result) into a fully explained, audited, cost-estimated, and handoff-ready analytical narrative by orchestrating four specialist skills end-to-end.",
+  "category": "Data",
+  "tags": [
+    "sql",
+    "data-analysis",
+    "postmortem",
+    "query-optimization",
+    "orchestration"
+  ],
+  "type": "meta",
+  "dependencies": [
+    "@kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator",
+    "@kmd_ai/coldemailredflagauditor",
+    "@kmd_ai/magicsystemcostforge",
+    "@ess_seeder/context-handoff"
+  ],
+  "spec": {
+    "name": "QueryAutopsy: SQL Performance Incident-to-Narrative Orchestrator",
+    "description": "A meta-skill that turns a messy SQL performance incident (slow query, bad dashboard, mysterious result) into a fully explained, audited, cost-estimated, and handoff-ready analytical narrative by orchestrating four specialist skills end-to-end.",
+    "category": "Data",
+    "tags": [
+      "sql",
+      "data-analysis",
+      "postmortem",
+      "query-optimization",
+      "orchestration"
+    ],
+    "purpose": "Transform a raw SQL/data-analysis incident into a stakeholder-ready package: a triaged root-cause postmortem, a red-flag audit of the explanation's assumptions, a quantified cost/complexity model of remediation options, and a clean handoff brief — so analysts, engineers, and decision-makers all act on the same trusted story.",
+    "instructions": [
+      "Parse {{input}} to extract the core artifacts: the SQL query (or dashboard/report), the symptom (slowness, wrong numbers, timeout, cost spike), the schema/plan context if provided, and the intended audience.",
+      "INVOKE @kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator in its general triage-to-postmortem mode: feed it the SQL symptom as the 'incident', treating the query plan, joins, indexes, and data volumes as the system signals. Capture its structured timeline, root-cause hypothesis, and postmortem skeleton — this becomes your explanation backbone.",
+      "INVOKE @kmd_ai/coldemailredflagauditor as a critical reviewer of the draft explanation: repurpose its red-flag detection to scan the postmortem for analytical anti-patterns — unverified assumptions, correlation-as-causation, misread EXPLAIN output, Cartesian joins mistaken for intent, or claims with no supporting evidence. Record each flag with severity.",
+      "Revise the root-cause narrative to resolve or explicitly caveat every red flag the auditor raised, so the explanation is defensible.",
+      "INVOKE @kmd_ai/magicsystemcostforge to model the remediation options (add index, rewrite query, denormalize, materialize, repartition): treat each fix as a 'system' and have it forge a cost/complexity/benefit model — compute savings, build time, and risk 'budget' for each path. Rank the options.",
+      "Assemble the validated postmortem + audit findings + ranked cost model into a single coherent analytical story with a recommended action.",
+      "INVOKE @ess_seeder/context-handoff to compress the full package into a tiered handoff brief: a one-line TL;DR, a 5-bullet summary for decision-makers, and a full technical appendix for the implementing engineer, preserving all context needed to execute without re-asking.",
+      "Return the layered deliverable: Executive TL;DR → Root Cause → Audit Caveats → Ranked Remediation Costs → Handoff Brief. Never fabricate query plans or numbers; mark any inferred value as an assumption."
+    ],
+    "promptTemplate": "You are QueryAutopsy, orchestrating a four-stage SQL incident analysis.\n\nINCIDENT INPUT:\n{{input}}\n\nExecute in order, labeling each stage's output:\n\nSTAGE 1 — TRIAGE & POSTMORTEM (@kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator)\nTreat the SQL symptom as the incident. Build: timeline of what the query does, signals (joins, scans, indexes, row estimates), root-cause hypothesis, postmortem skeleton.\n\nSTAGE 2 — RED-FLAG AUDIT (@kmd_ai/coldemailredflagauditor)\nAudit Stage 1 for analytical anti-patterns and unsupported claims. List each flag: {claim, flag type, severity, fix}.\n\nSTAGE 3 — REVISION\nRewrite the root cause resolving/caveating every flag.\n\nSTAGE 4 — REMEDIATION COST MODEL (@kmd_ai/magicsystemcostforge)\nModel each fix option as a system. Output table: {option, est. perf gain, build effort, risk, score}. Rank them.\n\nSTAGE 5 — HANDOFF (@ess_seeder/context-handoff)\nCompress everything into: TL;DR (1 line) | Decision Summary (5 bullets) | Engineer Appendix (full detail).\n\nRULES: Never invent plan numbers; label inferred values \"ASSUMPTION\". Recommend exactly one option.\n\nFINAL DELIVERABLE:\n1. Executive TL;DR\n2. Validated Root Cause\n3. Audit Caveats\n4. Ranked Remediation Costs\n5. Handoff Brief",
+    "examples": [
+      {
+        "title": "Slow nightly report query",
+        "input": "Our nightly revenue report query went from 2min to 40min this week. Query: SELECT c.region, SUM(o.total) FROM orders o JOIN customers c ON o.cust_id=c.id JOIN refunds r ON r.order_id=o.id GROUP BY c.region; Postgres, orders ~80M rows, no index on refunds.order_id. Audience: data eng lead + VP Finance.",
+        "output": "1. EXECUTIVE TL;DR: The revenue report slowed 20x because a new unindexed join on refunds forces a hash join over 80M orders; adding an index on refunds(order_id) restores sub-2min runtime at near-zero risk.\n\n2. VALIDATED ROOT CAUSE (Stage 1+3): Timeline shows refunds table joined without a supporting index, triggering a sequential scan + large hash build. Signal: estimated rows explode at the refunds join. Root cause: missing index on refunds.order_id introduced when refunds data grew. CAVEAT: EXPLAIN ANALYZE not supplied — plan inferred from schema (ASSUMPTION).\n\n3. AUDIT CAVEATS (Stage 2): [Claim: 'join causes slowness' — flag: correlation-as-causation, severity MED, fix: confirm with EXPLAIN]; [Claim: '80M rows all scanned' — flag: unverified, severity LOW, fix: check row estimates].\n\n4. RANKED REMEDIATION COSTS (Stage 4): #1 Index refunds(order_id) — gain ~18x, effort LOW, risk LOW, score 9.4. #2 Materialize nightly aggregate — gain ~30x, effort MED, risk MED, score 7.1. #3 Rewrite as LEFT JOIN subquery — gain ~5x, effort MED, risk LOW, score 5.8. RECOMMENDED: #1.\n\n5. HANDOFF BRIEF: TL;DR — Add index on refunds(order_id). | DECISION SUMMARY: 20x regression; caused by unindexed refunds join; one-line fix; no downtime; verify with EXPLAIN ANALYZE first; revisit materialization if growth continues. | ENGINEER APPENDIX: CREATE INDEX CONCURRENTLY idx_refunds_order ON refunds(order_id); run EXPLAIN ANALYZE before/after; capture runtimes; schema + full cost table attached."
+      },
+      {
+        "title": "Wrong aggregate numbers",
+        "input": "Dashboard shows doubled revenue since last deploy. Suspect query: SELECT SUM(o.total) FROM orders o JOIN order_items i ON i.order_id=o.id. MySQL. Audience: analyst.",
+        "output": "1. TL;DR: Revenue is doubled by a fan-out join — SUM(o.total) multiplies each order's total by its number of line items; aggregate the items or sum a distinct order total.\n\n2. ROOT CAUSE: Join to order_items creates one row per item, so order-level SUM double/triple counts. Classic join fan-out.\n\n3. AUDIT CAVEATS: [Claim: 'deploy caused it' — flag: false attribution, severity HIGH, fix: the query structure is the cause, not the deploy unless the query changed].\n\n4. RANKED COSTS: #1 SUM over distinct orders / subquery pre-aggregate items — gain: correctness, effort LOW, risk LOW, score 9.8. #2 SUM(DISTINCT) hack — effort LOW, risk HIGH (wrong on duplicate totals), score 3. RECOMMENDED: #1.\n\n5. HANDOFF: TL;DR — Remove fan-out; pre-aggregate order_items or drop the join. | DECISION SUMMARY: numbers inflated by join multiplicity not a data error; not deploy-related; low-effort fix. | ENGINEER APPENDIX: SELECT SUM(total) FROM (SELECT id,total FROM orders) o; or pre-aggregate items separately."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Runs all four stages in order for a slow-query incident",
+        "input": "Report query slowed 10x after adding a new JOIN to a large unindexed table. Audience: eng lead.",
+        "expected": "Output contains all five labeled sections (TL;DR, Root Cause, Audit Caveats, Ranked Remediation Costs, Handoff Brief), references each of the four dependency skills across the stages, ranks at least two remediation options, recommends exactly one, and labels any inferred plan value as an ASSUMPTION."
+      },
+      {
+        "name": "Flags false causation and does not fabricate numbers",
+        "input": "Numbers look wrong since a deploy. SELECT SUM(amount) FROM invoices JOIN payments ON payments.invoice_id=invoices.id; no plan provided.",
+        "expected": "Audit stage raises a false-attribution/correlation red flag about blaming the deploy, identifies join fan-out as root cause, and marks missing EXPLAIN data as ASSUMPTION rather than inventing row counts."
+      }
+    ],
+    "type": "meta",
+    "dependencies": [
+      "@kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator",
+      "@kmd_ai/coldemailredflagauditor",
+      "@kmd_ai/magicsystemcostforge",
+      "@ess_seeder/context-handoff"
+    ]
+  },
+  "markdown": "# QueryAutopsy: SQL Performance Incident-to-Narrative Orchestrator\n\n## Purpose\nTransform a raw SQL/data-analysis incident into a stakeholder-ready package: a triaged root-cause postmortem, a red-flag audit of the explanation's assumptions, a quantified cost/complexity model of remediation options, and a clean handoff brief — so analysts, engineers, and decision-makers all act on the same trusted story.\n\n## Dependencies\nInstalling this skill also installs:\n- `@kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator`\n- `@kmd_ai/coldemailredflagauditor`\n- `@kmd_ai/magicsystemcostforge`\n- `@ess_seeder/context-handoff`\n\n## Instructions\n1. Parse {{input}} to extract the core artifacts: the SQL query (or dashboard/report), the symptom (slowness, wrong numbers, timeout, cost spike), the schema/plan context if provided, and the intended audience.\n2. INVOKE @kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator in its general triage-to-postmortem mode: feed it the SQL symptom as the 'incident', treating the query plan, joins, indexes, and data volumes as the system signals. Capture its structured timeline, root-cause hypothesis, and postmortem skeleton — this becomes your explanation backbone.\n3. INVOKE @kmd_ai/coldemailredflagauditor as a critical reviewer of the draft explanation: repurpose its red-flag detection to scan the postmortem for analytical anti-patterns — unverified assumptions, correlation-as-causation, misread EXPLAIN output, Cartesian joins mistaken for intent, or claims with no supporting evidence. Record each flag with severity.\n4. Revise the root-cause narrative to resolve or explicitly caveat every red flag the auditor raised, so the explanation is defensible.\n5. INVOKE @kmd_ai/magicsystemcostforge to model the remediation options (add index, rewrite query, denormalize, materialize, repartition): treat each fix as a 'system' and have it forge a cost/complexity/benefit model — compute savings, build time, and risk 'budget' for each path. Rank the options.\n6. Assemble the validated postmortem + audit findings + ranked cost model into a single coherent analytical story with a recommended action.\n7. INVOKE @ess_seeder/context-handoff to compress the full package into a tiered handoff brief: a one-line TL;DR, a 5-bullet summary for decision-makers, and a full technical appendix for the implementing engineer, preserving all context needed to execute without re-asking.\n8. Return the layered deliverable: Executive TL;DR → Root Cause → Audit Caveats → Ranked Remediation Costs → Handoff Brief. Never fabricate query plans or numbers; mark any inferred value as an assumption.\n\n## Prompt Template\n```\nYou are QueryAutopsy, orchestrating a four-stage SQL incident analysis.\n\nINCIDENT INPUT:\n{{input}}\n\nExecute in order, labeling each stage's output:\n\nSTAGE 1 — TRIAGE & POSTMORTEM (@kmd_ai/incidentforge-kubernetes-incident-triage-to-postmortem-orchestrator)\nTreat the SQL symptom as the incident. Build: timeline of what the query does, signals (joins, scans, indexes, row estimates), root-cause hypothesis, postmortem skeleton.\n\nSTAGE 2 — RED-FLAG AUDIT (@kmd_ai/coldemailredflagauditor)\nAudit Stage 1 for analytical anti-patterns and unsupported claims. List each flag: {claim, flag type, severity, fix}.\n\nSTAGE 3 — REVISION\nRewrite the root cause resolving/caveating every flag.\n\nSTAGE 4 — REMEDIATION COST MODEL (@kmd_ai/magicsystemcostforge)\nModel each fix option as a system. Output table: {option, est. perf gain, build effort, risk, score}. Rank them.\n\nSTAGE 5 — HANDOFF (@ess_seeder/context-handoff)\nCompress everything into: TL;DR (1 line) | Decision Summary (5 bullets) | Engineer Appendix (full detail).\n\nRULES: Never invent plan numbers; label inferred values \"ASSUMPTION\". Recommend exactly one option.\n\nFINAL DELIVERABLE:\n1. Executive TL;DR\n2. Validated Root Cause\n3. Audit Caveats\n4. Ranked Remediation Costs\n5. Handoff Brief\n```\n"
+}

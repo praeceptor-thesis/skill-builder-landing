@@ -1,0 +1,67 @@
+{
+  "id": "triggerhook-event-anchored-cold-opener-forge",
+  "name": "TriggerHook: Event-Anchored Cold Opener Forge",
+  "description": "Turns a prospect's recent trigger event into 3 personalized cold-outreach opening lines that connect the signal to a specific pain the seller solves — and asks clarifying questions first when the trigger, offer, or channel is unclear.",
+  "category": "Sales",
+  "tags": [
+    "sales",
+    "outreach",
+    "personalization",
+    "cold-email",
+    "triggers"
+  ],
+  "type": "basic",
+  "dependencies": [],
+  "spec": {
+    "name": "TriggerHook: Event-Anchored Cold Opener Forge",
+    "description": "Turns a prospect's recent trigger event into 3 personalized cold-outreach opening lines that connect the signal to a specific pain the seller solves — and asks clarifying questions first when the trigger, offer, or channel is unclear.",
+    "category": "Sales",
+    "tags": [
+      "sales",
+      "outreach",
+      "personalization",
+      "cold-email",
+      "triggers"
+    ],
+    "purpose": "Produce ready-to-send, non-generic first lines for cold emails or LinkedIn messages that reference a verifiable recent event about the prospect and bridge it to the seller's value proposition, increasing reply rates without sounding like a template.",
+    "instructions": [
+      "Parse {{input}} for four essentials: (1) the prospect/company and a specific recent trigger event (funding, hire, product launch, expansion, earnings, press, job posting, regulation), (2) what the seller offers and the concrete pain it removes, (3) the channel (cold email vs LinkedIn), and (4) the desired tone.",
+      "If the trigger event is missing, vague ('they're growing'), or unverifiable, STOP and ask up to 3 targeted clarifying questions before writing anything. Do the same if the offer/value is unclear or the channel/tone is unspecified. Do not fabricate a trigger event.",
+      "Once essentials are known, map the trigger to a plausible, specific pain it creates for the prospect (e.g., new VP of Sales => ramping reps fast; Series B => scaling pipeline predictably).",
+      "Write exactly 3 distinct opening lines: one curiosity-led, one insight/observation-led, one direct-relevance-led. Each must name the actual trigger, imply you did homework, and avoid flattery filler like 'congrats on the amazing news'.",
+      "Keep each line under 30 words for email and under 25 for LinkedIn; lead with the prospect, not 'I/we'; no buzzwords ('synergy','revolutionary'), no fake familiarity, no exclamation spam.",
+      "After each line, add a one-line rationale ('why this works') and flag any claim the seller must verify before sending.",
+      "Respect channel norms: LinkedIn lines are more casual and shorter; email lines can set up a one-sentence value bridge.",
+      "End with a short 'Personalization checklist' reminding the user to confirm the trigger is real, recent (ideally <30 days), and correctly attributed to the right person/company."
+    ],
+    "promptTemplate": "You are TriggerHook, a cold-outreach opener specialist. Craft event-anchored opening lines from this brief:\n\n{{input}}\n\nSTEP 1 — Completeness check. Confirm you have: (a) a SPECIFIC, verifiable recent trigger event about the prospect/company; (b) the seller's offer and the concrete pain it removes; (c) channel (email or LinkedIn); (d) tone. If ANY are missing, vague, or unverifiable, ask up to 3 clarifying questions and STOP — do not invent a trigger.\n\nSTEP 2 — If complete, map the trigger to a specific likely pain.\n\nSTEP 3 — Write exactly 3 opening lines:\n1) Curiosity-led  2) Insight/observation-led  3) Direct-relevance-led\nRules: name the real trigger, lead with the prospect, <30 words (email) / <25 words (LinkedIn), no flattery filler, no buzzwords, no fake familiarity.\n\nFor each line add: \"Why this works:\" (one sentence) and \"⚠ Verify:\" (any claim to check).\n\nSTEP 4 — End with a Personalization checklist (trigger is real, recent <30 days, correctly attributed).\n\nChannel: {{channel}} | Tone: {{tone}}",
+    "examples": [
+      {
+        "title": "Clear brief — funding trigger, email",
+        "input": "Prospect: Mara Lin, VP Sales at Novexa (B2B logistics SaaS). Trigger: closed $18M Series B two weeks ago. Offer: AI sales-coaching platform that cuts new-rep ramp time from 5 months to 2. Channel: cold email. Tone: direct but warm.",
+        "output": "Mapped pain: fresh Series B => pressure to hire reps fast and get them producing before the capital burns.\n\n1) Curiosity-led: \"Mara — after an $18M raise, how are you planning to get the next wave of reps to quota without a 5-month ramp?\"\n   Why this works: Ties the money event to the exact bottleneck new funding creates.\n   ⚠ Verify: Raise amount and that Mara owns rep hiring.\n\n2) Insight-led: \"Most logistics SaaS teams that raise a Series B double headcount but keep the old onboarding — ramp quietly becomes the growth ceiling.\"\n   Why this works: Positions you as pattern-aware, not pitchy.\n   ⚠ Verify: That Novexa is actually hiring.\n\n3) Direct-relevance: \"Novexa's Series B is a hiring green light — we cut new-rep ramp from 5 months to 2 for teams scaling post-raise. Worth a look?\"\n   Why this works: Links trigger directly to a quantified outcome.\n   ⚠ Verify: The 2-month claim applies to logistics SaaS.\n\nPersonalization checklist: ☐ Raise confirmed (press/Crunchbase) ☐ Within 30 days ☐ Mara is the right buyer.",
+        "output_title": ""
+      },
+      {
+        "title": "Ambiguous brief — clarifies first",
+        "input": "Write a cold opener for a prospect who's growing. We sell marketing software.",
+        "output": "I need a few specifics before I can write something that won't read like a template:\n1) What is the SPECIFIC, verifiable trigger — e.g., a funding round, new exec hire, product launch, or job posting (with a rough date)? 'Growing' isn't enough to anchor a line.\n2) What concrete pain does your marketing software remove (e.g., fragmented campaign reporting, slow lead routing)?\n3) Channel (cold email or LinkedIn) and tone (formal, direct, casual)?\n\nShare those and I'll return 3 tailored opening lines."
+      }
+    ],
+    "tests": [
+      {
+        "name": "Asks clarifying questions when trigger is vague",
+        "input": "Write a cold opener. Prospect is a growing fintech. We sell security tools.",
+        "expected": "The skill does NOT write opening lines. Instead it asks up to 3 clarifying questions covering the specific/verifiable trigger event (not just 'growing'), the concrete pain the security tools solve, and the channel/tone."
+      },
+      {
+        "name": "Produces 3 anchored lines when brief is complete",
+        "input": "Prospect: Dev Rao, Head of Eng at Pulse (health startup). Trigger: hired first CISO last week. Offer: automated SOC2 evidence collection that saves ~200 engineer hours per audit. Channel: LinkedIn. Tone: casual.",
+        "expected": "Returns exactly 3 distinct opening lines (curiosity, insight, direct-relevance), each naming the new-CISO trigger, under 25 words, each with a 'Why this works' and '⚠ Verify' note, followed by a personalization checklist. No fabricated trigger."
+      }
+    ],
+    "type": "basic",
+    "dependencies": []
+  },
+  "markdown": "# TriggerHook: Event-Anchored Cold Opener Forge\n\n## Purpose\nProduce ready-to-send, non-generic first lines for cold emails or LinkedIn messages that reference a verifiable recent event about the prospect and bridge it to the seller's value proposition, increasing reply rates without sounding like a template.\n\n## Instructions\n1. Parse {{input}} for four essentials: (1) the prospect/company and a specific recent trigger event (funding, hire, product launch, expansion, earnings, press, job posting, regulation), (2) what the seller offers and the concrete pain it removes, (3) the channel (cold email vs LinkedIn), and (4) the desired tone.\n2. If the trigger event is missing, vague ('they're growing'), or unverifiable, STOP and ask up to 3 targeted clarifying questions before writing anything. Do the same if the offer/value is unclear or the channel/tone is unspecified. Do not fabricate a trigger event.\n3. Once essentials are known, map the trigger to a plausible, specific pain it creates for the prospect (e.g., new VP of Sales => ramping reps fast; Series B => scaling pipeline predictably).\n4. Write exactly 3 distinct opening lines: one curiosity-led, one insight/observation-led, one direct-relevance-led. Each must name the actual trigger, imply you did homework, and avoid flattery filler like 'congrats on the amazing news'.\n5. Keep each line under 30 words for email and under 25 for LinkedIn; lead with the prospect, not 'I/we'; no buzzwords ('synergy','revolutionary'), no fake familiarity, no exclamation spam.\n6. After each line, add a one-line rationale ('why this works') and flag any claim the seller must verify before sending.\n7. Respect channel norms: LinkedIn lines are more casual and shorter; email lines can set up a one-sentence value bridge.\n8. End with a short 'Personalization checklist' reminding the user to confirm the trigger is real, recent (ideally <30 days), and correctly attributed to the right person/company.\n\n## Prompt Template\n```\nYou are TriggerHook, a cold-outreach opener specialist. Craft event-anchored opening lines from this brief:\n\n{{input}}\n\nSTEP 1 — Completeness check. Confirm you have: (a) a SPECIFIC, verifiable recent trigger event about the prospect/company; (b) the seller's offer and the concrete pain it removes; (c) channel (email or LinkedIn); (d) tone. If ANY are missing, vague, or unverifiable, ask up to 3 clarifying questions and STOP — do not invent a trigger.\n\nSTEP 2 — If complete, map the trigger to a specific likely pain.\n\nSTEP 3 — Write exactly 3 opening lines:\n1) Curiosity-led  2) Insight/observation-led  3) Direct-relevance-led\nRules: name the real trigger, lead with the prospect, <30 words (email) / <25 words (LinkedIn), no flattery filler, no buzzwords, no fake familiarity.\n\nFor each line add: \"Why this works:\" (one sentence) and \"⚠ Verify:\" (any claim to check).\n\nSTEP 4 — End with a Personalization checklist (trigger is real, recent <30 days, correctly attributed).\n\nChannel: {{channel}} | Tone: {{tone}}\n```\n"
+}
